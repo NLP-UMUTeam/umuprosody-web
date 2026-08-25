@@ -1,0 +1,164 @@
+<section class="stack">
+
+    <header class="view-header">
+        <div>
+            <h2>Tokens</h2>
+
+            <p class="text-muted">
+                Inspect token-level acoustic, normalized and symbolic features.
+            </p>
+        </div>
+    </header>
+
+
+    <div class="token-browser">
+
+        <section class="panel token-list-panel">
+
+            <header class="panel-header">
+                <h3>Tokens</h3>
+
+                <span
+                    id="tokens-count"
+                    class="text-muted"
+                >
+                </span>
+            </header>
+
+            <div
+                id="tokens-list"
+                class="tokens-list"
+            >
+            </div>
+
+        </section>
+
+
+        <section
+            id="token-inspector"
+            class="panel token-inspector"
+        >
+
+            <header class="panel-header">
+                <div>
+                    <h3 id="token-inspector-title">
+                        Select a token
+                    </h3>
+
+                    <p
+                        id="token-inspector-time"
+                        class="text-muted"
+                    >
+                    </p>
+                </div>
+            </header>
+
+
+            <div
+                id="token-inspector-empty"
+                class="empty-state"
+            >
+                Select a token to inspect its prosodic features.
+            </div>
+
+
+            <div
+                id="token-inspector-content"
+                class="stack hidden"
+            >
+
+                <section>
+                    <h4>Raw features</h4>
+
+                    <dl
+                        id="token-raw-features"
+                        class="property-list"
+                    >
+                    </dl>
+                </section>
+
+
+                <section>
+                    <h4>Normalized features</h4>
+
+                    <dl
+                        id="token-normalized-features"
+                        class="property-list"
+                    >
+                    </dl>
+                </section>
+
+
+                <section>
+                    <h4>Symbolic features</h4>
+
+                    <div
+                        id="token-symbolic-features"
+                        class="badges"
+                    >
+                    </div>
+                </section>
+
+
+                <section>
+                    <h4>Syllables</h4>
+
+                    <div
+                        id="token-syllables"
+                        class="syllables"
+                    >
+                    </div>
+                </section>
+
+            </div>
+
+        </section>
+
+    </div>
+
+
+    <template id="token-item-template">
+        <button
+            type="button"
+            class="token-item"
+        >
+            <span class="token-item-text"></span>
+
+            <span
+                class="token-item-time text-muted"
+            >
+            </span>
+        </button>
+    </template>
+
+
+    <template id="token-property-template">
+        <dt></dt>
+        <dd></dd>
+    </template>
+
+
+    <template id="token-badge-template">
+        <span class="badge">
+            <span class="badge-label"></span>
+
+            <strong class="badge-value"></strong>
+        </span>
+    </template>
+
+
+    <template id="token-syllable-template">
+        <button
+            type="button"
+            class="syllable"
+        >
+            <span class="syllable-text"></span>
+
+            <span
+                class="syllable-time text-muted"
+            >
+            </span>
+        </button>
+    </template>
+
+</section>

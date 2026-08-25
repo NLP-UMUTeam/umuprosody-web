@@ -1,34 +1,37 @@
 .badge {
     display: inline-flex;
-    align-items: center;
+
+    align-items: baseline;
+
+    gap:
+        var(--space-1);
 
     padding:
-        0.15rem
-        0.45rem;
+        var(--space-1)
+        var(--space-2);
+
+    border:
+        1px solid
+        var(--color-border-light);
 
     border-radius:
         999px;
 
     background:
-        var(--color-surface-alt);
+        var(--color-surface);
 
     font-size:
-        var(--font-size-xs);
-
-    font-weight: 600;
+        var(--font-size-sm);
 }
 
-.badge-success {
+
+.badge-label {
     color:
-        var(--color-success);
+        var(--color-text-muted);
 }
 
-.badge-warning {
-    color:
-        var(--color-warning);
-}
 
-.badge-error {
+.badge-value {
     color:
-        var(--color-error);
+        var(--color-text);
 }
