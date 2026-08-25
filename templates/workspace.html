@@ -1,0 +1,130 @@
+<section class="workspace">
+
+    <header class="workspace-header">
+        <div>
+            <h1>UMUProsody</h1>
+            <p>Prosodic speech analysis</p>
+        </div>
+    </header>
+
+    <div
+        id="analysis-tabs"
+        class="analysis-tabs"
+    >
+    </div>
+
+    <section class="audio-workspace">
+
+        <div class="audio-actions">
+            <button
+                id="record-button"
+                type="button"
+            >
+                Record
+            </button>
+
+            <label class="button-like">
+                Upload audio
+
+                <input
+                    id="audio-file"
+                    type="file"
+                    accept="audio/*"
+                    hidden
+                >
+            </label>
+
+            <button
+                id="analyze-button"
+                type="button"
+            >
+                Analyze
+            </button>
+        </div>
+
+        <div
+            id="audio-player"
+            class="audio-player"
+        >
+            <button
+                id="play-button"
+                type="button"
+                disabled
+            >
+                Play
+            </button>
+
+            <span id="audio-current-time">
+                00:00
+            </span>
+
+            <span>
+                /
+            </span>
+
+            <span id="audio-duration">
+                00:00
+            </span>
+        </div>
+
+        <div
+            id="waveform"
+            class="waveform"
+        ></div>
+
+        <div
+            id="recording-status"
+            class="status"
+        ></div>
+
+        <div
+            id="current-transcription"
+            class="transcription"
+        ></div>
+
+    </section>
+
+    <nav class="analysis-navigation">
+        <button
+            type="button"
+            data-view="overview"
+        >
+            Overview
+        </button>
+
+        <button
+            type="button"
+            data-view="prosody"
+        >
+            Prosody
+        </button>
+
+        <button
+            type="button"
+            data-view="timeline"
+        >
+            Timeline
+        </button>
+
+        <button
+            type="button"
+            data-view="tokens"
+        >
+            Tokens
+        </button>
+
+        <button
+            type="button"
+            data-view="data"
+        >
+            Data
+        </button>
+    </nav>
+
+    <section
+        id="analysis-view"
+        class="analysis-view"
+    >
+    </section>
+
+</section>

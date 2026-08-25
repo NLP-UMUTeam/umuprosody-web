@@ -1,0 +1,28 @@
+.timeline-gap-lane {
+    height: 2.5rem;
+}
+
+
+.timeline-gap {
+    border-style: dashed;
+
+    background:
+        repeating-linear-gradient(
+            -45deg,
+            var(--color-surface-alt),
+            var(--color-surface-alt) 4px,
+            var(--color-background) 4px,
+            var(--color-background) 8px
+        );
+}
+
+
+.timeline-gap[data-gap-kind="leading"],
+.timeline-gap[data-gap-kind="trailing"] {
+    opacity: 0.75;
+}
+
+
+.timeline-gap:hover {
+    opacity: 1;
+}

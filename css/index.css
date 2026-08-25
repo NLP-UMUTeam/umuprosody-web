@@ -1,0 +1,100 @@
+@layer settings, base, layout, components, utilities;
+
+@import url("./settings/variables.css")
+    layer(settings);
+
+@import url("./base/reset.css")
+    layer(base);
+
+@import url("./base/document.css")
+    layer(base);
+
+@import url("./base/typography.css")
+    layer(base);
+
+@import url("./base/forms.css")
+    layer(base);
+
+@import url("./layout/app.css")
+    layer(layout);
+
+@import url("./layout/grid.css")
+    layer(layout);
+
+@import url("./layout/workspace.css")
+    layer(layout);
+
+@import url("./components/buttons.css")
+    layer(components);
+
+@import url("./components/analysis-tabs.css")
+    layer(components);
+
+@import url("./components/audio-player.css")
+    layer(components);
+
+@import url("./components/waveform.css")
+    layer(components);
+
+@import url("./components/navigation.css")
+    layer(components);
+
+@import url("./components/cards.css")
+    layer(components);
+
+@import url("./components/panels.css")
+    layer(components);
+
+@import url("./components/metrics.css")
+    layer(components);
+
+@import url("./components/transcription.css")
+    layer(components);
+
+@import url("./components/tokens.css")
+    layer(components);
+
+@import url("./components/inspector.css")
+    layer(components);
+
+@import url("./components/syllables.css")
+    layer(components);
+
+@import url("./components/status.css")
+    layer(components);
+
+@import url("./components/badges.css")
+    layer(components);
+
+@import url("./components/charts.css")
+    layer(components);
+
+@import url("./components/code.css")
+    layer(components);
+
+@import url("./components/empty-state.css")
+    layer(components);
+
+@import url("./components/loading.css")
+    layer(components);
+
+@import url("./components/tables.css")
+    layer(components);
+
+@import url("./components/toolbar.css")
+    layer(components);
+
+@import url("./utilities/utilities.css")
+    layer(utilities);
+
+@import url("./components/profile.css")
+    layer(components);
+
+@import url("./components/distributions.css")
+    layer(components);
+
+@import url("./components/timeline.css")
+    layer(components);
+
+@import url("./components/gaps.css")
+    layer(components);

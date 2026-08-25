@@ -1,0 +1,894 @@
+import {
+    $
+} from "../utils/dom.js";
+
+import {
+    loadTemplate
+} from "../utils/template.js";
+
+import {
+    setWaveformTime
+} from "../audio/waveform.js";
+
+
+const DEFAULT_TICK_COUNT = 6;
+
+
+/**
+ * Renders the temporal view for the active analysis.
+ *
+ * @param {Object|null} analysis - Active analysis.
+ */
+export async function render(analysis) {
+    const container =
+        $("#analysis-view");
+
+    if (!container) {
+        return;
+    }
+
+    if (
+        !analysis ||
+        !analysis.document
+    ) {
+        container.textContent =
+            "No timeline data available.";
+
+        return;
+    }
+
+    const template =
+        await loadTemplate(
+            "templates/timeline.html"
+        );
+
+    container.innerHTML =
+        template;
+
+    const prosodyDocument =
+        analysis.document;
+
+    const duration =
+        getRecordingDuration(
+            prosodyDocument
+        );
+
+    renderAxis(
+        duration
+    );
+
+    renderWords(
+        prosodyDocument.tokens ?? [],
+        duration
+    );
+
+    renderSyllables(
+        prosodyDocument.tokens ?? [],
+        duration
+    );
+
+    renderGaps(
+        prosodyDocument.gaps ?? [],
+        duration
+    );
+}
+
+
+/**
+ * Renders the time axis.
+ */
+function renderAxis(duration) {
+    const container =
+        $("#timeline-axis");
+
+    const template =
+        $("#timeline-tick-template");
+
+    if (
+        !container ||
+        !template ||
+        duration <= 0
+    ) {
+        return;
+    }
+
+    for (
+        let index = 0;
+        index < DEFAULT_TICK_COUNT;
+        index += 1
+    ) {
+        const ratio =
+            index /
+            (
+                DEFAULT_TICK_COUNT -
+                1
+            );
+
+        const time =
+            ratio * duration;
+
+        const fragment =
+            template.content.cloneNode(
+                true
+            );
+
+        const tick =
+            $(".timeline-tick", fragment);
+
+        const label =
+            $(".timeline-tick-label", fragment);
+
+        tick.style.left =
+            `${ratio * 100}%`;
+
+        label.textContent =
+            `${time.toFixed(1)} s`;
+
+        container.appendChild(
+            fragment
+        );
+    }
+}
+
+
+/**
+ * Renders word-level alignment regions.
+ */
+function renderWords(
+    tokens,
+    duration
+) {
+    const container =
+        $("#timeline-words");
+
+    const template =
+        $("#timeline-word-template");
+
+    const count =
+        $("#timeline-word-count");
+
+    if (
+        !container ||
+        !template
+    ) {
+        return;
+    }
+
+    if (count) {
+        count.textContent =
+            `${tokens.length} tokens`;
+    }
+
+    for (
+        let index = 0;
+        index < tokens.length;
+        index += 1
+    ) {
+        const token =
+            tokens[index];
+
+        const fragment =
+            template.content.cloneNode(
+                true
+            );
+
+        const item =
+            $(".timeline-word", fragment);
+
+        const label =
+            $(".timeline-item-label", fragment);
+
+        positionTimelineItem(
+            item,
+            token.start,
+            token.end,
+            duration
+        );
+
+        item.dataset.tokenIndex =
+            String(index);
+
+        label.textContent =
+            token.text ?? "";
+
+        item.title =
+            buildTimeTitle(
+                token.start,
+                token.end
+            );
+
+        item.addEventListener(
+            "click",
+            () => {
+                setWaveformTime(
+                    token.start
+                );
+
+                showWordSelection(
+                    token
+                );
+            }
+        );
+
+        container.appendChild(
+            fragment
+        );
+    }
+}
+
+
+/**
+ * Renders syllables from every aligned token.
+ */
+function renderSyllables(
+    tokens,
+    duration
+) {
+    const container =
+        $("#timeline-syllables");
+
+    const template =
+        $("#timeline-syllable-template");
+
+    const count =
+        $("#timeline-syllable-count");
+
+    if (
+        !container ||
+        !template
+    ) {
+        return;
+    }
+
+    let syllableCount = 0;
+
+    for (
+        let tokenIndex = 0;
+        tokenIndex < tokens.length;
+        tokenIndex += 1
+    ) {
+        const token =
+            tokens[tokenIndex];
+
+        const syllables =
+            token.raw?.syllables ?? [];
+
+        for (
+            let syllableIndex = 0;
+            syllableIndex < syllables.length;
+            syllableIndex += 1
+        ) {
+            const syllable =
+                syllables[
+                    syllableIndex
+                ];
+
+            const fragment =
+                template.content.cloneNode(
+                    true
+                );
+
+            const item =
+                $(".timeline-syllable", fragment);
+
+            const label =
+                $(".timeline-item-label", fragment);
+
+            positionTimelineItem(
+                item,
+                syllable.start,
+                syllable.end,
+                duration
+            );
+
+            item.dataset.tokenIndex =
+                String(tokenIndex);
+
+            item.dataset.syllableIndex =
+                String(syllableIndex);
+
+            label.textContent =
+                syllable.text ?? "";
+
+            if (
+                token.raw
+                    ?.prominent_syllable ===
+                syllableIndex
+            ) {
+                item.classList.add(
+                    "prominent"
+                );
+            }
+
+            item.title =
+                buildTimeTitle(
+                    syllable.start,
+                    syllable.end
+                );
+
+            item.addEventListener(
+                "click",
+                () => {
+                    setWaveformTime(
+                        syllable.start
+                    );
+
+                    showSyllableSelection(
+                        token,
+                        syllable,
+                        syllableIndex
+                    );
+                }
+            );
+
+            container.appendChild(
+                fragment
+            );
+
+            syllableCount += 1;
+        }
+    }
+
+    if (count) {
+        count.textContent =
+            `${syllableCount} syllables`;
+    }
+}
+
+
+/**
+ * Renders alignment gaps.
+ */
+function renderGaps(
+    gaps,
+    duration
+) {
+    const container =
+        $("#timeline-gaps");
+
+    const template =
+        $("#timeline-gap-template");
+
+    const count =
+        $("#timeline-gap-count");
+
+    if (
+        !container ||
+        !template
+    ) {
+        return;
+    }
+
+    if (count) {
+        count.textContent =
+            `${gaps.length} gaps`;
+    }
+
+    for (
+        let index = 0;
+        index < gaps.length;
+        index += 1
+    ) {
+        const gap =
+            gaps[index];
+
+        const fragment =
+            template.content.cloneNode(
+                true
+            );
+
+        const item =
+            $(".timeline-gap", fragment);
+
+        const label =
+            $(".timeline-item-label", fragment);
+
+        positionTimelineItem(
+            item,
+            gap.start,
+            gap.end,
+            duration
+        );
+
+        item.dataset.gapIndex =
+            String(index);
+
+        item.dataset.gapKind =
+            gap.kind ?? "";
+
+        label.textContent =
+            getGapLabel(gap);
+
+        item.title =
+            buildGapTitle(
+                gap
+            );
+
+        item.addEventListener(
+            "click",
+            () => {
+                setWaveformTime(
+                    gap.start
+                );
+
+                showGapSelection(
+                    gap
+                );
+            }
+        );
+
+        container.appendChild(
+            fragment
+        );
+    }
+}
+
+
+/**
+ * Places an element proportionally on the common timeline.
+ */
+function positionTimelineItem(
+    element,
+    start,
+    end,
+    duration
+) {
+    const startTime =
+        Number(start);
+
+    const endTime =
+        Number(end);
+
+    if (
+        !Number.isFinite(startTime) ||
+        !Number.isFinite(endTime) ||
+        !Number.isFinite(duration) ||
+        duration <= 0
+    ) {
+        return;
+    }
+
+    const left =
+        Math.max(
+            0,
+            startTime / duration
+        ) * 100;
+
+    const width =
+        Math.max(
+            0,
+            (
+                endTime -
+                startTime
+            ) / duration
+        ) * 100;
+
+    element.style.left =
+        `${left}%`;
+
+    element.style.width =
+        `${width}%`;
+}
+
+
+/**
+ * Displays information about a selected word.
+ */
+function showWordSelection(
+    token
+) {
+    showSelection(
+        `Word: ${token.text ?? ""}`,
+        [
+            {
+                label: "Start",
+                value:
+                    formatSeconds(
+                        token.start
+                    ),
+            },
+            {
+                label: "End",
+                value:
+                    formatSeconds(
+                        token.end
+                    ),
+            },
+            {
+                label: "Duration",
+                value:
+                    formatSeconds(
+                        token.raw?.duration
+                    ),
+            },
+            {
+                label: "Pitch",
+                value:
+                    formatValue(
+                        token.raw?.f0_mean,
+                        "Hz"
+                    ),
+            },
+            {
+                label: "Energy",
+                value:
+                    formatValue(
+                        token.raw?.energy
+                    ),
+            },
+            {
+                label: "Contour",
+                value:
+                    token.symbolic
+                        ?.Contour ??
+                    "—",
+            },
+        ]
+    );
+}
+
+
+/**
+ * Displays information about a selected syllable.
+ */
+function showSyllableSelection(
+    token,
+    syllable,
+    syllableIndex
+) {
+    const prominent =
+        token.raw
+            ?.prominent_syllable ===
+        syllableIndex;
+
+    showSelection(
+        `Syllable: ${syllable.text ?? ""}`,
+        [
+            {
+                label: "Word",
+                value:
+                    token.text ?? "—",
+            },
+            {
+                label: "Start",
+                value:
+                    formatSeconds(
+                        syllable.start
+                    ),
+            },
+            {
+                label: "End",
+                value:
+                    formatSeconds(
+                        syllable.end
+                    ),
+            },
+            {
+                label: "Duration",
+                value:
+                    formatSeconds(
+                        syllable.duration
+                    ),
+            },
+            {
+                label: "Pitch",
+                value:
+                    formatValue(
+                        syllable.f0_mean,
+                        "Hz"
+                    ),
+            },
+            {
+                label: "Energy",
+                value:
+                    formatValue(
+                        syllable.energy
+                    ),
+            },
+            {
+                label: "Prominent",
+                value:
+                    prominent
+                        ? "Yes"
+                        : "No",
+            },
+        ]
+    );
+}
+
+
+/**
+ * Displays information about a selected alignment gap.
+ */
+function showGapSelection(
+    gap
+) {
+    showSelection(
+        `Gap: ${humanizeGapKind(
+            gap.kind
+        )}`,
+        [
+            {
+                label: "Start",
+                value:
+                    formatSeconds(
+                        gap.start
+                    ),
+            },
+            {
+                label: "End",
+                value:
+                    formatSeconds(
+                        gap.end
+                    ),
+            },
+            {
+                label: "Duration",
+                value:
+                    formatSeconds(
+                        Number(gap.end) -
+                        Number(gap.start)
+                    ),
+            },
+            {
+                label: "Left word",
+                value:
+                    gap.left_word ??
+                    "—",
+            },
+            {
+                label: "Right word",
+                value:
+                    gap.right_word ??
+                    "—",
+            },
+            {
+                label: "Speech ratio",
+                value:
+                    formatRatio(
+                        gap.speech_ratio
+                    ),
+            },
+            {
+                label: "Voiced ratio",
+                value:
+                    formatRatio(
+                        gap.raw
+                            ?.voiced_ratio
+                    ),
+            },
+        ]
+    );
+}
+
+
+/**
+ * Populates the generic selection panel.
+ */
+function showSelection(
+    title,
+    properties
+) {
+    const panel =
+        $("#timeline-selection-panel");
+
+    const titleElement =
+        $("#timeline-selection-title");
+
+    const details =
+        $("#timeline-selection-details");
+
+    const template =
+        $("#timeline-property-template");
+
+    if (
+        !panel ||
+        !titleElement ||
+        !details ||
+        !template
+    ) {
+        return;
+    }
+
+    details.innerHTML = "";
+
+    titleElement.textContent =
+        title;
+
+    for (
+        const property of properties
+    ) {
+        const fragment =
+            template.content.cloneNode(
+                true
+            );
+
+        const label =
+            $("dt", fragment);
+
+        const value =
+            $("dd", fragment);
+
+        label.textContent =
+            property.label;
+
+        value.textContent =
+            String(
+                property.value ??
+                "—"
+            );
+
+        details.appendChild(
+            fragment
+        );
+    }
+
+    panel.classList.remove(
+        "hidden"
+    );
+}
+
+
+/**
+ * Returns the full recording duration.
+ */
+function getRecordingDuration(
+    prosodyDocument
+) {
+    const duration =
+        Number(
+            prosodyDocument.summary
+                ?.recording
+                ?.duration
+        );
+
+    if (
+        Number.isFinite(duration) &&
+        duration > 0
+    ) {
+        return duration;
+    }
+
+    return getFallbackDuration(
+        prosodyDocument
+    );
+}
+
+
+/**
+ * Falls back to the latest known timestamp.
+ */
+function getFallbackDuration(
+    prosodyDocument
+) {
+    const times = [
+        ...(prosodyDocument.tokens ?? [])
+            .flatMap(
+                token => [
+                    Number(token.start),
+                    Number(token.end),
+                ]
+            ),
+
+        ...(prosodyDocument.gaps ?? [])
+            .flatMap(
+                gap => [
+                    Number(gap.start),
+                    Number(gap.end),
+                ]
+            ),
+    ].filter(
+        Number.isFinite
+    );
+
+    return times.length
+        ? Math.max(...times)
+        : 0;
+}
+
+
+function getGapLabel(gap) {
+    switch (gap.kind) {
+        case "leading":
+            return "Leading";
+
+        case "trailing":
+            return "Trailing";
+
+        case "inter_word":
+            return "Gap";
+
+        default:
+            return "Gap";
+    }
+}
+
+
+function humanizeGapKind(kind) {
+    if (!kind) {
+        return "Unknown";
+    }
+
+    return kind
+        .replaceAll("_", " ")
+        .replace(
+            /\b\w/g,
+            character =>
+                character.toUpperCase()
+        );
+}
+
+
+function buildTimeTitle(
+    start,
+    end
+) {
+    return (
+        `${formatSeconds(start)} – ` +
+        `${formatSeconds(end)}`
+    );
+}
+
+
+function buildGapTitle(gap) {
+    return [
+        humanizeGapKind(
+            gap.kind
+        ),
+        buildTimeTitle(
+            gap.start,
+            gap.end
+        ),
+        `Speech ratio: ${
+            formatRatio(
+                gap.speech_ratio
+            )
+        }`,
+    ].join("\n");
+}
+
+
+function formatSeconds(value) {
+    const number =
+        Number(value);
+
+    if (!Number.isFinite(number)) {
+        return "—";
+    }
+
+    return `${number.toFixed(3)} s`;
+}
+
+
+function formatRatio(value) {
+    const number =
+        Number(value);
+
+    if (!Number.isFinite(number)) {
+        return "—";
+    }
+
+    return `${(
+        number * 100
+    ).toFixed(1)}%`;
+}
+
+
+function formatValue(
+    value,
+    unit = ""
+) {
+    const number =
+        Number(value);
+
+    if (!Number.isFinite(number)) {
+        return "—";
+    }
+
+    const formatted =
+        number.toFixed(2);
+
+    return unit
+        ? `${formatted} ${unit}`
+        : formatted;
+}

@@ -1,0 +1,140 @@
+.distribution {
+    min-width: 0;
+
+    padding:
+        var(--space-4);
+
+    border:
+        1px solid
+        var(--color-border-light);
+
+    border-radius:
+        var(--radius-md);
+
+    background:
+        var(--color-surface);
+}
+
+.distribution-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+
+    gap:
+        var(--space-3);
+
+    margin-bottom:
+        var(--space-3);
+}
+
+.distribution-title {
+    margin: 0;
+
+    font-size:
+        var(--font-size-base);
+}
+
+.distribution-entropy {
+    font-size:
+        var(--font-size-xs);
+}
+
+.distribution-bar {
+    display: flex;
+
+    width: 100%;
+    height: 0.75rem;
+
+    margin-bottom:
+        var(--space-3);
+
+    border-radius:
+        999px;
+
+    overflow: hidden;
+
+    background:
+        var(--color-surface-alt);
+}
+
+.distribution-segment {
+    min-width: 0;
+    height: 100%;
+}
+
+.distribution-segment[data-segment="0"],
+.distribution-marker[data-segment="0"] {
+    background:
+        var(--color-distribution-1);
+}
+
+.distribution-segment[data-segment="1"],
+.distribution-marker[data-segment="1"] {
+    background:
+        var(--color-distribution-2);
+}
+
+.distribution-segment[data-segment="2"],
+.distribution-marker[data-segment="2"] {
+    background:
+        var(--color-distribution-3);
+}
+
+.distribution-legend {
+    display: grid;
+
+    grid-template-columns:
+        repeat(
+            3,
+            minmax(0, 1fr)
+        );
+
+    gap:
+        var(--space-2);
+}
+
+.distribution-legend-item {
+    display: grid;
+
+    grid-template-columns:
+        auto
+        minmax(0, 1fr)
+        auto;
+
+    align-items: center;
+
+    gap:
+        var(--space-2);
+
+    font-size:
+        var(--font-size-sm);
+}
+
+.distribution-marker {
+    width: 0.6rem;
+    height: 0.6rem;
+
+    border-radius:
+        50%;
+}
+
+.distribution-label {
+    min-width: 0;
+
+    overflow: hidden;
+
+    text-overflow: ellipsis;
+
+    white-space: nowrap;
+}
+
+.distribution-value {
+    font-weight: 600;
+}
+
+@media (max-width: 600px) {
+    .distribution-legend {
+        grid-template-columns:
+            1fr;
+    }
+}

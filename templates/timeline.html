@@ -1,0 +1,169 @@
+<section class="stack">
+
+    <header class="view-header">
+        <div>
+            <h2>Timeline</h2>
+
+            <p class="text-muted">
+                Temporal organization of words, syllables and alignment gaps.
+            </p>
+        </div>
+    </header>
+
+
+    <section class="panel">
+
+        <header class="panel-header">
+            <h3>Temporal structure</h3>
+
+            <p class="text-muted">
+                Elements are positioned according to their timestamps in the recording.
+            </p>
+        </header>
+
+
+        <div class="timeline">
+
+            <div
+                id="timeline-axis"
+                class="timeline-axis"
+            >
+            </div>
+
+
+            <section class="timeline-track">
+
+                <header class="timeline-track-header">
+                    <span class="timeline-track-title">
+                        Words
+                    </span>
+
+                    <span
+                        id="timeline-word-count"
+                        class="text-muted"
+                    >
+                    </span>
+                </header>
+
+                <div
+                    id="timeline-words"
+                    class="timeline-lane timeline-word-lane"
+                >
+                </div>
+
+            </section>
+
+
+            <section class="timeline-track">
+
+                <header class="timeline-track-header">
+                    <span class="timeline-track-title">
+                        Syllables
+                    </span>
+
+                    <span
+                        id="timeline-syllable-count"
+                        class="text-muted"
+                    >
+                    </span>
+                </header>
+
+                <div
+                    id="timeline-syllables"
+                    class="timeline-lane timeline-syllable-lane"
+                >
+                </div>
+
+            </section>
+
+
+            <section class="timeline-track">
+
+                <header class="timeline-track-header">
+                    <span class="timeline-track-title">
+                        Gaps
+                    </span>
+
+                    <span
+                        id="timeline-gap-count"
+                        class="text-muted"
+                    >
+                    </span>
+                </header>
+
+                <div
+                    id="timeline-gaps"
+                    class="timeline-lane timeline-gap-lane"
+                >
+                </div>
+
+            </section>
+
+        </div>
+
+    </section>
+
+
+    <section
+        id="timeline-selection-panel"
+        class="panel hidden"
+    >
+
+        <header class="panel-header">
+            <h3 id="timeline-selection-title">
+                Selection
+            </h3>
+        </header>
+
+        <dl
+            id="timeline-selection-details"
+            class="property-list"
+        >
+        </dl>
+
+    </section>
+
+
+    <template id="timeline-word-template">
+        <button
+            type="button"
+            class="timeline-item timeline-word"
+        >
+            <span class="timeline-item-label"></span>
+        </button>
+    </template>
+
+
+    <template id="timeline-syllable-template">
+        <button
+            type="button"
+            class="timeline-item timeline-syllable"
+        >
+            <span class="timeline-item-label"></span>
+        </button>
+    </template>
+
+
+    <template id="timeline-gap-template">
+        <button
+            type="button"
+            class="timeline-item timeline-gap"
+        >
+            <span class="timeline-item-label"></span>
+        </button>
+    </template>
+
+
+    <template id="timeline-tick-template">
+        <div class="timeline-tick">
+            <span class="timeline-tick-label"></span>
+        </div>
+    </template>
+
+
+    <template id="timeline-property-template">
+        <dt></dt>
+        <dd></dd>
+    </template>
+
+</section>

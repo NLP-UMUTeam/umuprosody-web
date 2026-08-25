@@ -1,0 +1,162 @@
+<section class="stack">
+
+    <header class="view-header">
+        <div>
+            <h2>Prosody</h2>
+
+            <p class="text-muted">
+                Acoustic, rhythmic and temporal characteristics of the analyzed speech.
+            </p>
+        </div>
+    </header>
+
+
+    <section class="panel">
+        <header class="panel-header">
+            <h3>Acoustic summary</h3>
+        </header>
+
+        <div
+            id="prosody-acoustic-metrics"
+            class="metrics-grid"
+        >
+        </div>
+    </section>
+
+
+    <div class="grid grid-2">
+
+        <section class="panel">
+            <header class="panel-header">
+                <h3>Prosodic profile</h3>
+            </header>
+
+            <div
+                id="prosody-profile"
+                class="stack stack-sm"
+            >
+            </div>
+        </section>
+
+
+        <section class="panel">
+            <header class="panel-header">
+                <h3>Rhythm and timing</h3>
+            </header>
+
+            <dl
+                id="prosody-rhythm"
+                class="property-list"
+            >
+            </dl>
+        </section>
+
+    </div>
+
+
+    <section class="panel">
+        <header class="panel-header">
+            <h3>Pitch by token</h3>
+
+            <p class="text-muted">
+                Mean fundamental frequency and observed minimum–maximum range
+                for each aligned token.
+            </p>
+        </header>
+
+        <div class="chart-container">
+            <div
+                id="pitch-chart"
+                class="chart"
+            >
+            </div>
+        </div>
+
+        <section class="panel">
+            <header class="panel-header">
+                <h3>Symbolic distributions</h3>
+
+                <p class="text-muted">
+                    Distribution of symbolic prosodic categories across aligned tokens.
+                </p>
+            </header>
+
+            <div
+                id="symbolic-distributions"
+                class="grid grid-2"
+            >
+            </div>
+        </section>
+
+
+        <template id="distribution-template">
+            <article class="distribution">
+                <header class="distribution-header">
+                    <h4 class="distribution-title"></h4>
+
+                    <span
+                        class="distribution-entropy text-muted"
+                    ></span>
+                </header>
+
+                <div class="distribution-bar"></div>
+
+                <div class="distribution-legend"></div>
+            </article>
+        </template>
+
+
+        <template id="distribution-segment-template">
+            <div
+                class="distribution-segment"
+                role="presentation"
+            ></div>
+        </template>
+
+
+        <template id="distribution-legend-item-template">
+            <div class="distribution-legend-item">
+                <span class="distribution-marker"></span>
+
+                <span class="distribution-label"></span>
+
+                <strong class="distribution-value"></strong>
+            </div>
+        </template>
+
+    </section>
+
+
+    <template id="metric-template">
+        <article class="metric">
+            <span class="metric-label"></span>
+            <strong class="metric-value"></strong>
+        </article>
+    </template>
+
+
+    <template id="profile-item-template">
+        <div class="profile-item">
+            <div class="profile-item-header">
+                <span class="profile-item-label"></span>
+                <span class="profile-item-value"></span>
+            </div>
+
+            <div
+                class="profile-bar"
+                role="progressbar"
+                aria-valuemin="0"
+                aria-valuemax="100"
+            >
+                <div class="profile-bar-value"></div>
+            </div>
+        </div>
+    </template>
+
+
+    <template id="property-template">
+        <dt></dt>
+        <dd></dd>
+    </template>
+
+</section>

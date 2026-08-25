@@ -1,0 +1,14 @@
+.chart {
+    width: 100%;
+
+    min-height: 320px;
+
+    margin-top:
+        var(--space-4);
+}
+
+.chart-container {
+    width: 100%;
+
+    overflow-x: auto;
+}

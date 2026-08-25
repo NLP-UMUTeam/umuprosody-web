@@ -1,0 +1,246 @@
+import {
+    $
+} from "../utils/dom.js";
+
+import {
+    loadTemplate
+} from "../utils/template.js";
+
+
+/**
+ * Renders the overview view for the active analysis.
+ *
+ * @param {Object|null} analysis - Active analysis.
+ */
+export async function render(analysis) {
+    const container =
+        $("#analysis-view");
+
+    if (!container) {
+        return;
+    }
+
+    if (
+        !analysis ||
+        !analysis.document
+    ) {
+        container.textContent =
+            "No analysis available.";
+
+        return;
+    }
+
+    const template =
+        await loadTemplate(
+            "templates/overview.html"
+        );
+
+    container.innerHTML =
+        template;
+
+    populateOverview(
+        analysis
+    );
+}
+
+
+/**
+ * Populates the overview template with analysis data.
+ *
+ * @param {Object} analysis - Active analysis.
+ */
+function populateOverview(
+    analysis
+) {
+    const prosodyDocument =
+        analysis.document;
+
+    const tokens =
+        prosodyDocument.tokens ?? [];
+
+    const gaps =
+        prosodyDocument.gaps ?? [];
+
+    const duration =
+        prosodyDocument.summary
+            ?.recording
+            ?.duration ?? 0;
+
+    const tokenRate =
+        duration > 0
+            ? tokens.length / duration
+            : null;
+
+    const totalGapDuration =
+        gaps.reduce(
+            (total, gap) =>
+                total +
+                getGapDuration(gap),
+            0
+        );
+
+    setText(
+        "#overview-transcription",
+        prosodyDocument.transcription
+    );
+
+    setText(
+        "#overview-duration",
+        formatSeconds(duration)
+    );
+
+    setText(
+        "#overview-tokens",
+        tokens.length
+    );
+
+    setText(
+        "#overview-gaps",
+        gaps.length
+    );
+
+    setText(
+        "#overview-token-rate",
+        formatNumber(
+            tokenRate,
+            2
+        )
+    );
+
+    setText(
+        "#overview-language",
+        prosodyDocument.language
+    );
+
+    setText(
+        "#overview-status",
+        humanizeStatus(
+            analysis.status
+        )
+    );
+
+    setText(
+        "#overview-audio",
+        analysis.name
+    );
+
+    setText(
+        "#overview-token-unit",
+        prosodyDocument.token_unit
+    );
+
+    setText(
+        "#overview-token-count",
+        tokens.length
+    );
+
+    setText(
+        "#overview-gap-count",
+        gaps.length
+    );
+
+    setText(
+        "#overview-gap-duration",
+        formatSeconds(
+            totalGapDuration
+        )
+    );
+}
+
+
+/**
+ * Sets text content on an element.
+ */
+function setText(
+    selector,
+    value
+) {
+    const element =
+        $(selector);
+
+    if (!element) {
+        return;
+    }
+
+    element.textContent =
+        value ?? "—";
+}
+
+
+function getGapDuration(gap) {
+    const duration =
+        Number(gap.duration);
+
+    if (
+        Number.isFinite(duration)
+    ) {
+        return duration;
+    }
+
+    const start =
+        Number(gap.start);
+
+    const end =
+        Number(gap.end);
+
+    if (
+        !Number.isFinite(start) ||
+        !Number.isFinite(end)
+    ) {
+        return 0;
+    }
+
+    return Math.max(
+        0,
+        end - start
+    );
+}
+
+
+function formatSeconds(value) {
+    const number =
+        Number(value);
+
+    if (!Number.isFinite(number)) {
+        return "—";
+    }
+
+    return `${number.toFixed(2)} s`;
+}
+
+
+function formatNumber(
+    value,
+    decimals = 2
+) {
+    const number =
+        Number(value);
+
+    if (!Number.isFinite(number)) {
+        return "—";
+    }
+
+    return number.toFixed(
+        decimals
+    );
+}
+
+
+function humanizeStatus(status) {
+    switch (status) {
+        case "ready":
+            return "Ready";
+
+        case "analyzing":
+            return "Analyzing";
+
+        case "error":
+            return "Error";
+
+        case "new":
+            return "Not analyzed";
+
+        default:
+            return status ?? "—";
+    }
+}

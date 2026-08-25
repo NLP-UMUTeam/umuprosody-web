@@ -1,0 +1,6 @@
+{
+    "name": "UMUProsody Web",
+    "short_name": "UMUProsody",
+    "start_url": "/umuprosody-web/",
+    "display": "standalone"
+}

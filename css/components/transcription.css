@@ -1,0 +1,50 @@
+.token-list {
+    display: flex;
+    flex-wrap: wrap;
+
+    gap:
+        var(--space-2);
+
+    margin:
+        var(--space-4)
+        0;
+}
+
+.token {
+    padding:
+        var(--space-2)
+        var(--space-3);
+
+    border:
+        1px solid var(--color-border);
+
+    border-radius:
+        var(--radius-md);
+
+    background:
+        var(--color-surface);
+
+    color:
+        var(--color-text);
+}
+
+.token:hover {
+    background:
+        var(--color-surface-alt);
+}
+
+.token.selected {
+    border-color:
+        var(--color-primary);
+
+    background:
+        var(--color-primary-soft);
+}
+
+.token.playing {
+    outline:
+        2px solid var(--color-primary);
+
+    outline-offset:
+        2px;
+}

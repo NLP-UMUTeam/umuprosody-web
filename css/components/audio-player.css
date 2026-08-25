@@ -1,0 +1,18 @@
+.audio-player {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+
+    margin-top: var(--space-4);
+    margin-bottom: var(--space-3);
+}
+
+.audio-player button {
+    min-width: 5rem;
+}
+
+#audio-current-time,
+#audio-duration {
+    font-family: var(--font-family-mono);
+    font-size: var(--font-size-sm);
+}

@@ -1,0 +1,187 @@
+.timeline {
+    display: flex;
+    flex-direction: column;
+
+    gap: var(--space-4);
+}
+
+
+.timeline-axis {
+    position: relative;
+
+    height: 2rem;
+
+    margin-left: 0;
+    margin-right: 0;
+
+    border-bottom:
+        1px solid
+        var(--color-border-light);
+}
+
+
+.timeline-tick {
+    position: absolute;
+
+    bottom: 0;
+
+    height: 0.5rem;
+
+    border-left:
+        1px solid
+        var(--color-border);
+
+    transform:
+        translateX(-50%);
+}
+
+
+.timeline-tick-label {
+    position: absolute;
+
+    bottom: 0.6rem;
+
+    left: 0;
+
+    transform:
+        translateX(-50%);
+
+    color:
+        var(--color-text-muted);
+
+    font-size:
+        var(--font-size-xs);
+
+    white-space: nowrap;
+}
+
+
+.timeline-track {
+    min-width: 0;
+}
+
+
+.timeline-track-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+
+    gap: var(--space-3);
+
+    margin-bottom:
+        var(--space-2);
+}
+
+
+.timeline-track-title {
+    font-weight: 600;
+}
+
+
+.timeline-lane {
+    position: relative;
+
+    width: 100%;
+    height: 3rem;
+
+    border:
+        1px solid
+        var(--color-border-light);
+
+    border-radius:
+        var(--radius-md);
+
+    background:
+        var(--color-surface);
+
+    overflow: hidden;
+}
+
+
+.timeline-item {
+    position: absolute;
+
+    top: var(--space-1);
+    bottom: var(--space-1);
+
+    min-width: 2px;
+
+    padding:
+        0
+        var(--space-1);
+
+    border:
+        1px solid
+        var(--color-border);
+
+    border-radius:
+        var(--radius-sm);
+
+    background:
+        var(--color-background);
+
+    color:
+        var(--color-text);
+
+    overflow: hidden;
+
+    cursor: pointer;
+}
+
+
+.timeline-item:hover {
+    z-index: 2;
+
+    border-color:
+        var(--color-primary);
+}
+
+
+.timeline-item-label {
+    display: block;
+
+    overflow: hidden;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    font-size:
+        var(--font-size-xs);
+
+    line-height: 2.2rem;
+}
+
+
+.timeline-word {
+    background:
+        var(--color-background);
+}
+
+
+.timeline-syllable {
+    background:
+        var(--color-surface-alt);
+}
+
+
+.timeline-syllable.prominent {
+    border-color:
+        var(--color-primary);
+
+    background:
+        var(--color-primary-soft);
+
+    font-weight: 700;
+}
+
+
+@media (max-width: 700px) {
+    .timeline-lane {
+        height: 2.75rem;
+    }
+
+    .timeline-item-label {
+        font-size:
+            0.65rem;
+    }
+}
