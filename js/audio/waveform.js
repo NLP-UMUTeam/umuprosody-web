@@ -1,6 +1,9 @@
 let wavesurfer = null;
 let regionsPlugin = null;
+const waveformRegions =
+    new Map();
 
+let activeRegionId = null;
 
 /**
  * Creates the WaveSurfer instance if it does not already exist.
@@ -54,6 +57,10 @@ export function clearWaveformRegions() {
     }
 
     regionsPlugin.clearRegions();
+
+    waveformRegions.clear();
+
+    activeRegionId = null;
 }
 
 
@@ -277,33 +284,47 @@ function renderWordRegions(tokens) {
                 return;
             }
 
-            const region = regionsPlugin.addRegion({
-                id: `word-${index}`,
+            const baseColor =
+                "rgba(59, 130, 246, 0.16)";
 
-                start,
-                end,
+            const region =
+                regionsPlugin.addRegion({
+                    id: `word-${index}`,
 
-                drag: false,
-                resize: false,
+                    start,
+                    end,
 
-                content: "",
+                    drag: false,
+                    resize: false,
 
-                color:
-                    "rgba(59, 130, 246, 0.16)",
+                    content: "",
 
-                data: {
+                    color:
+                        baseColor,
+
+                    data: {
+                        type: "word",
+                        index,
+                        token,
+                        baseColor,
+                        activeColor:
+                            "rgba(59, 130, 246, 0.48)",
+                    },
+                });
+
+            waveformRegions.set(
+                region.id,
+                {
+                    region,
+                    start,
+                    end,
                     type: "word",
-                    index,
-                    token,
-                },
-            });
+                }
+            );
 
-            region.element.style.cursor = "pointer";
         }
     );
-    
 }
-
 
 function renderGapRegions(gaps) {
     gaps.forEach(
@@ -322,28 +343,45 @@ function renderGapRegions(gaps) {
                 return;
             }
 
-            const region = regionsPlugin.addRegion({
-                id: `gap-${index}`,
+            const baseColor =
+                getGapRegionColor(
+                    gap
+                );
 
-                start,
-                end,
+            const region =
+                regionsPlugin.addRegion({
+                    id: `gap-${index}`,
 
-                drag: false,
-                resize: false,
+                    start,
+                    end,
 
-                content: "",
+                    drag: false,
+                    resize: false,
 
-                color:
-                    getGapRegionColor(gap),
+                    content: "",
 
-                data: {
+                    color:
+                        baseColor,
+
+                    data: {
+                        type: "gap",
+                        index,
+                        gap,
+                        baseColor,
+                        activeColor:
+                            "rgba(245, 158, 11, 0.65)",
+                    },
+                });
+
+            waveformRegions.set(
+                region.id,
+                {
+                    region,
+                    start,
+                    end,
                     type: "gap",
-                    index,
-                    gap,
-                },
-            });
-
-            region.element.style.cursor = "pointer";
+                }
+            );
         }
     );
 }
@@ -448,3 +486,156 @@ export function destroyWaveform() {
 
     wavesurfer = null;
 }
+
+
+/**
+ * Highlights the word or gap containing the current playback time.
+ *
+ * @param {number} time - Current playback time in seconds.
+ */
+export function highlightWaveformAtTime(
+    time
+) {
+    const currentTime =
+        Number(time);
+
+    if (!Number.isFinite(currentTime)) {
+        clearActiveWaveformRegion();
+
+        return;
+    }
+
+    const activeRegion =
+        findRegionAtTime(
+            currentTime
+        );
+
+    if (!activeRegion) {
+        clearActiveWaveformRegion();
+
+        return;
+    }
+
+    setActiveWaveformRegion(
+        activeRegion
+    );
+}
+
+
+/**
+ * Finds the waveform region containing the given time.
+ *
+ * Words take precedence over gaps if regions overlap.
+ *
+ * @param {number} time - Playback time in seconds.
+ * @returns {Object|null}
+ */
+function findRegionAtTime(
+    time
+) {
+    let activeGap = null;
+
+    for (
+        const entry
+        of waveformRegions.values()
+    ) {
+        if (
+            time < entry.start ||
+            time >= entry.end
+        ) {
+            continue;
+        }
+
+        if (
+            entry.type ===
+            "word"
+        ) {
+            return entry.region;
+        }
+
+        if (
+            entry.type ===
+            "gap"
+        ) {
+            activeGap =
+                entry.region;
+        }
+    }
+
+    return activeGap;
+}
+
+
+/**
+ * Activates one waveform region.
+ *
+ * @param {Object} region - WaveSurfer region.
+ */
+function setActiveWaveformRegion(
+    region
+) {
+    if (
+        activeRegionId ===
+        region.id
+    ) {
+        return;
+    }
+
+    clearActiveWaveformRegion();
+
+    activeRegionId =
+        region.id;
+
+    region.element
+        ?.part
+        .add(
+            "active"
+        );
+}
+
+
+/**
+ * Restores the previously active region.
+ */
+function clearActiveWaveformRegion() {
+    if (!activeRegionId) {
+        return;
+    }
+
+    const entry =
+        waveformRegions.get(
+            activeRegionId
+        );
+
+    const region =
+        entry?.region;
+
+    region?.element
+        ?.part
+        .remove(
+            "active"
+        );
+
+    activeRegionId = null;
+}
+
+
+/**
+ * Applies a background color to a WaveSurfer region.
+ */
+function applyRegionColor(
+    region,
+    color
+) {
+    if (
+        !region?.element ||
+        !color
+    ) {
+        return;
+    }
+
+    region.element.style.backgroundColor =
+        color;
+}
+
+

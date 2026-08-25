@@ -62,3 +62,11 @@ export function render(analysis) {
         </section>
     `;
 }
+
+/**
+ * Cleans up resources owned by the tokens view.
+ */
+export function cleanup() {
+    // Playback synchronization will be cleaned up here
+    // once the tokens view subscribes to audio time updates.
+}

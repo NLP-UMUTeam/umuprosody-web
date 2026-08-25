@@ -11,11 +11,14 @@ import {
     loadWaveform,
     playPauseWaveform,
     renderWaveformRegions,
-    setWaveformTime
+    setWaveformTime,
+    highlightWaveformAtTime
 } from "../audio/waveform.js";
 
 let wavesurfer = null;
 
+const timeUpdateListeners =
+    new Set();
 
 /**
  * Initializes the WaveSurfer instance and binds player controls.
@@ -65,6 +68,17 @@ export function initializeAudioPlayer() {
             if (currentTime) {
                 currentTime.textContent =
                     formatTime(time);
+            }
+
+            highlightWaveformAtTime(
+                time
+            );
+
+            for (
+                const listener
+                of timeUpdateListeners
+            ) {
+                listener(time);
             }
         }
     );
@@ -359,4 +373,40 @@ function resetPlayer() {
         duration.textContent =
             "00:00";
     }
+}
+
+
+/**
+ * Registers a listener for playback time updates.
+ *
+ * @param {Function} listener - Callback receiving the current time.
+ * @returns {Function} Function that removes the listener.
+ */
+export function addTimeUpdateListener(
+    listener
+) {
+    if (
+        typeof listener !==
+        "function"
+    ) {
+        return () => {};
+    }
+
+    timeUpdateListeners.add(
+        listener
+    );
+
+    return () => {
+        timeUpdateListeners.delete(
+            listener
+        );
+    };
+}
+
+
+/**
+ * Removes all view-level playback listeners.
+ */
+export function clearTimeUpdateListeners() {
+    timeUpdateListeners.clear();
 }

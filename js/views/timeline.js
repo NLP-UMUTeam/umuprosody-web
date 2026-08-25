@@ -10,8 +10,14 @@ import {
     setWaveformTime
 } from "../audio/waveform.js";
 
+import {
+    addTimeUpdateListener
+} from "../controllers/audio-player.js";
 
 const DEFAULT_TICK_COUNT = 6;
+
+let removeTimeUpdateListener =
+    null;
 
 
 /**
@@ -70,6 +76,10 @@ export async function render(analysis) {
     renderGaps(
         prosodyDocument.gaps ?? [],
         duration
+    );
+
+    bindPlaybackSync(
+        prosodyDocument
     );
 }
 
@@ -891,4 +901,153 @@ function formatValue(
     return unit
         ? `${formatted} ${unit}`
         : formatted;
+}
+
+
+/**
+ * Synchronizes timeline items with audio playback.
+ *
+ * @param {Object} prosodyDocument - Current ProsodyDocument.
+ */
+function bindPlaybackSync(
+    prosodyDocument
+) {
+    removeTimeUpdateListener =
+        addTimeUpdateListener(
+            time => {
+                updateActiveTimelineItem(
+                    time,
+                    prosodyDocument
+                );
+            }
+        );
+}
+
+
+function updateActiveTimelineItem(
+    time,
+    prosodyDocument
+) {
+    clearTimelinePlaybackState();
+
+    const tokens =
+        prosodyDocument.tokens ?? [];
+
+    const gaps =
+        prosodyDocument.gaps ?? [];
+
+    const tokenIndex =
+        findTimedItemIndex(
+            tokens,
+            time
+        );
+
+    if (tokenIndex !== -1) {
+        const word =
+            document.querySelector(
+                `.timeline-word[data-token-index="${tokenIndex}"]`
+            );
+
+        word?.classList.add(
+            "playing"
+        );
+
+        highlightActiveSyllable(
+            tokens[tokenIndex],
+            tokenIndex,
+            time
+        );
+
+        return;
+    }
+
+    const gapIndex =
+        findTimedItemIndex(
+            gaps,
+            time
+        );
+
+    if (gapIndex !== -1) {
+        const gap =
+            document.querySelector(
+                `.timeline-gap[data-gap-index="${gapIndex}"]`
+            );
+
+        gap?.classList.add(
+            "playing"
+        );
+    }
+}
+
+
+function findTimedItemIndex(
+    items,
+    time
+) {
+    return items.findIndex(
+        item =>
+            time >=
+                Number(item.start) &&
+            time <
+                Number(item.end)
+    );
+}
+
+
+function highlightActiveSyllable(
+    token,
+    tokenIndex,
+    time
+) {
+    const syllables =
+        token.raw?.syllables ?? [];
+
+    const syllableIndex =
+        findTimedItemIndex(
+            syllables,
+            time
+        );
+
+    if (syllableIndex === -1) {
+        return;
+    }
+
+    const syllable =
+        document.querySelector(
+            `.timeline-syllable[data-token-index="${tokenIndex}"][data-syllable-index="${syllableIndex}"]`
+        );
+
+    syllable?.classList.add(
+        "playing"
+    );
+}
+
+
+export function cleanup() {
+    if (
+        removeTimeUpdateListener
+    ) {
+        removeTimeUpdateListener();
+
+        removeTimeUpdateListener =
+            null;
+    }
+}
+
+
+/**
+ * Removes the playback highlight from all timeline items.
+ */
+function clearTimelinePlaybackState() {
+    document
+        .querySelectorAll(
+            ".timeline-item.playing"
+        )
+        .forEach(
+            element => {
+                element.classList.remove(
+                    "playing"
+                );
+            }
+        );
 }

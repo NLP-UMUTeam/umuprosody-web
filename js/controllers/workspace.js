@@ -207,6 +207,9 @@ function showAnalysisView(view) {
     const analysis =
         getActiveAnalysis();
 
+    timelineView.cleanup?.();
+    tokensView.cleanup?.();
+
     switch (view) {
         case "overview":
             overviewView.render(
