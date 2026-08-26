@@ -3,9 +3,148 @@
     <header class="workspace-header">
         <div>
             <h1>UMUProsody</h1>
-            <p>Prosodic speech analysis</p>
+
+            <p>
+                Prosodic speech analysis
+            </p>
         </div>
     </header>
+
+
+    <section class="analysis-input-panel">
+
+        <div class="analysis-input-grid">
+
+            <div class="analysis-source-actions">
+
+                <label class="button-like">
+                    <svg
+                        class="button-icon"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                    >
+                        <path
+                            d="M12 16V4m0 0L7 9m5-5 5 5M5 14v5h14v-5"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        />
+                    </svg>
+
+                    <span>
+                        Upload audio
+                    </span>
+
+                    <input
+                        id="audio-file"
+                        type="file"
+                        accept="audio/*"
+                        hidden
+                    >
+                </label>
+
+
+                <button
+                    id="record-button"
+                    type="button"
+                    class="button"
+                >
+                    <svg
+                        class="button-icon"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                    >
+                        <rect
+                            x="9"
+                            y="3"
+                            width="6"
+                            height="12"
+                            rx="3"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                        />
+
+                        <path
+                            d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                        />
+                    </svg>
+
+                    <span>
+                        Record
+                    </span>
+                </button>
+
+            </div>
+
+
+            <div class="analysis-language">
+
+                <label
+                    for="analysis-language"
+                    class="form-label"
+                >
+                    Language
+                </label>
+
+                <select
+                    id="analysis-language"
+                    class="form-control"
+                >
+                    <option
+                        value="es"
+                        selected
+                    >
+                        Spanish
+                    </option>
+
+                    <option value="en">
+                        English
+                    </option>
+                </select>
+
+            </div>
+
+
+            <div class="analysis-submit">
+
+                <button
+                    id="analyze-button"
+                    type="button"
+                    class="button button-primary"
+                >
+                    <svg
+                        class="button-icon"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                    >
+                        <path
+                            d="M4 19V5m0 14h16M7 15l4-4 3 2 5-6"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        />
+                    </svg>
+
+                    <span>
+                        Analyze
+                    </span>
+                </button>
+
+            </div>
+
+        </div>
+
+    </section>
+
 
     <div
         id="analysis-tabs"
@@ -13,34 +152,8 @@
     >
     </div>
 
+
     <section class="audio-workspace">
-
-        <div class="audio-actions">
-            <button
-                id="record-button"
-                type="button"
-            >
-                Record
-            </button>
-
-            <label class="button-like">
-                Upload audio
-
-                <input
-                    id="audio-file"
-                    type="file"
-                    accept="audio/*"
-                    hidden
-                >
-            </label>
-
-            <button
-                id="analyze-button"
-                type="button"
-            >
-                Analyze
-            </button>
-        </div>
 
         <div
             id="audio-player"
@@ -67,24 +180,32 @@
             </span>
         </div>
 
+
         <div
             id="waveform"
             class="waveform"
-        ></div>
+        >
+        </div>
+
 
         <div
             id="recording-status"
             class="status"
-        ></div>
+        >
+        </div>
+
 
         <div
             id="current-transcription"
             class="transcription"
-        ></div>
+        >
+        </div>
 
     </section>
 
+
     <nav class="analysis-navigation">
+
         <button
             type="button"
             data-view="overview"
@@ -119,7 +240,9 @@
         >
             Data
         </button>
+
     </nav>
+
 
     <section
         id="analysis-view"

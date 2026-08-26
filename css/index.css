@@ -104,3 +104,6 @@
 
 @import url("./components/inspector.css")
     layer(components);
+
+@import url("./components/analysis-input.css")
+    layer(components);

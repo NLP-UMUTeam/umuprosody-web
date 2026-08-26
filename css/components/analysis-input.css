@@ -1,0 +1,122 @@
+.analysis-input-panel {
+    padding:
+        var(--space-3)
+        var(--space-4);
+
+    border:
+        1px solid
+        var(--color-border-light);
+
+    border-radius:
+        var(--radius-md);
+
+    background:
+        var(--color-surface);
+}
+
+
+.analysis-input-grid {
+    display: grid;
+
+    grid-template-columns:
+        auto
+        minmax(180px, 1fr)
+        auto;
+
+    gap:
+        var(--space-4);
+
+    align-items: end;
+}
+
+
+.analysis-source-actions {
+    display: flex;
+
+    gap:
+        var(--space-2);
+
+    align-items: center;
+}
+
+
+.analysis-language {
+    display: flex;
+
+    flex-direction: column;
+
+    gap:
+        var(--space-1);
+}
+
+
+.analysis-submit {
+    display: flex;
+
+    align-items: flex-end;
+}
+
+
+.button,
+.button-like {
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap:
+        var(--space-2);
+}
+
+
+.button-icon {
+    width: 1rem;
+
+    height: 1rem;
+
+    flex:
+        0 0 1rem;
+}
+
+
+.analysis-submit .button {
+    min-height:
+        2.5rem;
+}
+
+
+.button-primary {
+    border-color:
+        var(--color-primary);
+
+    background:
+        var(--color-primary);
+
+    color:
+        #fff;
+}
+
+
+.button-primary:hover {
+    filter:
+        brightness(0.92);
+}
+
+
+@media (max-width: 800px) {
+    .analysis-input-grid {
+        grid-template-columns:
+            1fr;
+    }
+
+
+    .analysis-source-actions {
+        flex-wrap: wrap;
+    }
+
+
+    .analysis-submit .button {
+        width: 100%;
+    }
+}

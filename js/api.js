@@ -2,6 +2,10 @@ import {
     config
 } from "./config.js";
 
+import {
+    $,
+} from "./utils/dom.js";
+
 
 export async function analyzeAudio({
     audio,
@@ -11,10 +15,19 @@ export async function analyzeAudio({
     const formData =
         new FormData();
 
+    const language =
+        $("#analysis-language")?.value ??
+        "es";
+
     formData.append(
         "audio",
         audio,
-        filename
+        filename,
+     );
+
+    formData.append(
+        "language",
+        language
     );
 
     if (transcription) {
