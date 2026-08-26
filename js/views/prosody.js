@@ -26,6 +26,10 @@ import {
     renderTemporalThirds
 } from "../charts/temporal-thirds.js";
 
+import {
+    renderProsodicDistributions
+} from "../charts/distributions.js";
+
 /**
  * Renders the prosody view for the active analysis.
  *
@@ -85,6 +89,10 @@ export async function render(analysis) {
     );
 
     renderTemporalThirds(
+        prosodyDocument
+    );
+
+    renderProsodicDistributions(
         prosodyDocument
     );
 }

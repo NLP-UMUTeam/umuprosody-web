@@ -6,6 +6,10 @@ import {
     loadTemplate
 } from "../utils/template.js";
 
+import {
+    renderAlignmentCoverage
+} from "../charts/alignment-coverage.js";
+
 
 /**
  * Renders the overview view for the active analysis.
@@ -40,6 +44,14 @@ export async function render(analysis) {
 
     populateOverview(
         analysis
+    );
+
+    renderAlignmentCoverage(
+        analysis.document
+    );
+
+    renderAlignmentQualityMetrics(
+        analysis.document
     );
 }
 
@@ -242,5 +254,90 @@ function humanizeStatus(status) {
 
         default:
             return status ?? "—";
+    }
+}
+
+
+function renderAlignmentQualityMetrics(
+    prosodyDocument
+) {
+    const container =
+        $("#alignment-quality-metrics");
+
+    const template =
+        $("#metric-template");
+
+    if (
+        !container ||
+        !template
+    ) {
+        return;
+    }
+
+    const recording =
+        prosodyDocument.summary
+            ?.recording ?? {};
+
+    const metrics = [
+        {
+            label:
+                "Aligned energy",
+
+            value:
+                formatNumber(
+                    recording.aligned_energy,
+                    4
+                ),
+        },
+
+        {
+            label:
+                "Unaligned energy",
+
+            value:
+                formatNumber(
+                    recording.unaligned_energy,
+                    4
+                ),
+        },
+
+        {
+            label:
+                "Clipping",
+
+            value:
+                formatRatio(
+                    recording.clipping_ratio
+                ),
+        },
+    ];
+
+    container.innerHTML =
+        "";
+
+    for (
+        const metric
+        of metrics
+    ) {
+        const fragment =
+            template.content.cloneNode(
+                true
+            );
+
+        const label =
+            $(".metric-label", fragment);
+
+        const value =
+            $(".metric-value", fragment);
+
+        label.textContent =
+            metric.label;
+
+        value.textContent =
+            metric.value;
+
+        container.appendChild(
+            fragment
+        );
     }
 }
