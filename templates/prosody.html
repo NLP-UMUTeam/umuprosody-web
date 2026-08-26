@@ -56,74 +56,160 @@
 
     <section class="panel">
         <header class="panel-header">
-            <h3>Pitch by token</h3>
+            <h3>Symbolic distributions</h3>
 
             <p class="text-muted">
-                Mean fundamental frequency and observed minimum–maximum range
-                for each aligned token.
+                Distribution of symbolic prosodic categories across aligned tokens.
+            </p>
+        </header>
+
+        <div
+            id="symbolic-distributions"
+            class="grid grid-2"
+        >
+        </div>
+    </section>
+
+
+    <section class="panel">
+        <header class="panel-header">
+            <h3>Prosodic evolution</h3>
+
+            <p class="text-muted">
+                Temporal evolution of fundamental frequency and energy
+                across aligned tokens.
+            </p>
+        </header>
+
+        <div class="stack">
+
+            <section class="chart-section">
+                <header class="chart-section-header">
+                    <h4>Pitch</h4>
+
+                    <span class="text-muted">
+                        Mean F0 with minimum–maximum range
+                    </span>
+                </header>
+
+                <div class="chart-container">
+                    <div
+                        id="pitch-timeseries-chart"
+                        class="chart"
+                    >
+                    </div>
+                </div>
+            </section>
+
+
+            <section class="chart-section">
+                <header class="chart-section-header">
+                    <h4>Energy</h4>
+
+                    <span class="text-muted">
+                        Mean token energy
+                    </span>
+                </header>
+
+                <div class="chart-container">
+                    <div
+                        id="energy-timeseries-chart"
+                        class="chart"
+                    >
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </section>
+
+
+    <section class="panel">
+        <header class="panel-header">
+            <h3>Pitch–energy space</h3>
+
+            <p class="text-muted">
+                Relationship between mean fundamental frequency and energy
+                across aligned tokens.
             </p>
         </header>
 
         <div class="chart-container">
             <div
-                id="pitch-chart"
+                id="pitch-energy-chart"
                 class="chart"
             >
             </div>
         </div>
-
-        <section class="panel">
-            <header class="panel-header">
-                <h3>Symbolic distributions</h3>
-
-                <p class="text-muted">
-                    Distribution of symbolic prosodic categories across aligned tokens.
-                </p>
-            </header>
-
-            <div
-                id="symbolic-distributions"
-                class="grid grid-2"
-            >
-            </div>
-        </section>
+    </section>
 
 
-        <template id="distribution-template">
-            <article class="distribution">
-                <header class="distribution-header">
-                    <h4 class="distribution-title"></h4>
+    <section class="panel">
+        <header class="panel-header">
+            <h3>Temporal development</h3>
 
-                    <span
-                        class="distribution-entropy text-muted"
-                    ></span>
+            <p class="text-muted">
+                Mean pitch and energy across the first, middle and final thirds
+                of the analyzed utterance.
+            </p>
+        </header>
+
+        <div class="grid grid-2">
+
+            <section class="chart-section">
+                <header class="chart-section-header">
+                    <div>
+                        <h4>Pitch</h4>
+
+                        <p
+                            id="pitch-thirds-summary"
+                            class="chart-summary text-muted"
+                        >
+                        </p>
+                    </div>
+
+                    <span class="text-muted">
+                        Mean F0 by utterance third
+                    </span>
                 </header>
 
-                <div class="distribution-bar"></div>
-
-                <div class="distribution-legend"></div>
-            </article>
-        </template>
-
-
-        <template id="distribution-segment-template">
-            <div
-                class="distribution-segment"
-                role="presentation"
-            ></div>
-        </template>
+                <div class="chart-container">
+                    <div
+                        id="pitch-thirds-chart"
+                        class="chart"
+                    >
+                    </div>
+                </div>
+            </section>
 
 
-        <template id="distribution-legend-item-template">
-            <div class="distribution-legend-item">
-                <span class="distribution-marker"></span>
+            <section class="chart-section">
+                <header class="chart-section-header">
+                    <div>
+                        <h4>Energy</h4>
 
-                <span class="distribution-label"></span>
+                        <p
+                            id="energy-thirds-summary"
+                            class="chart-summary text-muted"
+                        >
+                        </p>
+                    </div>
 
-                <strong class="distribution-value"></strong>
-            </div>
-        </template>
+                    <span class="text-muted">
+                        Mean energy by utterance third
+                    </span>
+                </header>
 
+                <div class="chart-container">
+                    <div
+                        id="energy-thirds-chart"
+                        class="chart"
+                    >
+                    </div>
+                </div>
+            </section>
+
+        </div>
     </section>
 
 
@@ -157,6 +243,42 @@
     <template id="property-template">
         <dt></dt>
         <dd></dd>
+    </template>
+
+
+    <template id="distribution-template">
+        <article class="distribution">
+            <header class="distribution-header">
+                <h4 class="distribution-title"></h4>
+
+                <span
+                    class="distribution-entropy text-muted"
+                ></span>
+            </header>
+
+            <div class="distribution-bar"></div>
+
+            <div class="distribution-legend"></div>
+        </article>
+    </template>
+
+
+    <template id="distribution-segment-template">
+        <div
+            class="distribution-segment"
+            role="presentation"
+        ></div>
+    </template>
+
+
+    <template id="distribution-legend-item-template">
+        <div class="distribution-legend-item">
+            <span class="distribution-marker"></span>
+
+            <span class="distribution-label"></span>
+
+            <strong class="distribution-value"></strong>
+        </div>
     </template>
 
 </section>

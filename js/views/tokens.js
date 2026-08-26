@@ -549,6 +549,9 @@ function renderSyllables(
                     "prominent"
                 );
 
+                text.textContent =
+                    `${syllable.text ?? ""} ★`;
+
                 item.title =
                     "Prominent syllable";
             }

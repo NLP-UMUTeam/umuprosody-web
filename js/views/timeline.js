@@ -14,6 +14,10 @@ import {
     addTimeUpdateListener
 } from "../controllers/audio-player.js";
 
+import {
+    renderGapScatter
+} from "../charts/gaps.js";
+
 const DEFAULT_TICK_COUNT = 6;
 
 let removeTimeUpdateListener =
@@ -76,6 +80,18 @@ export async function render(analysis) {
     renderGaps(
         prosodyDocument.gaps ?? [],
         duration
+    );
+
+    renderGapScatter(
+        prosodyDocument,
+        {
+            onGapSelected:
+                gap => {
+                    showGapSelection(
+                        gap
+                    );
+                },
+        }
     );
 
     bindPlaybackSync(
@@ -665,6 +681,13 @@ function showGapSelection(
                     formatRatio(
                         gap.raw
                             ?.voiced_ratio
+                    ),
+            },
+            {
+                label: "Energy",
+                value:
+                    formatValue(
+                        gap.raw?.energy
                     ),
             },
         ]

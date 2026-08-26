@@ -11,12 +11,20 @@ import {
 } from "../charts/profile.js";
 
 import {
-    renderPitchChart
-} from "../charts/pitch.js";
+    renderProsodyTimeseries
+} from "../charts/prosody-timeseries.js";
 
 import {
     renderSymbolicDistributions
 } from "../charts/symbolic-distributions.js";
+
+import {
+    renderPitchEnergyScatter
+} from "../charts/pitch-energy.js";
+
+import {
+    renderTemporalThirds
+} from "../charts/temporal-thirds.js";
 
 /**
  * Renders the prosody view for the active analysis.
@@ -68,7 +76,15 @@ export async function render(analysis) {
         prosodyDocument
     );
 
-    renderPitchChart(
+    renderProsodyTimeseries(
+        prosodyDocument
+    );
+
+    renderPitchEnergyScatter(
+        prosodyDocument
+    );
+
+    renderTemporalThirds(
         prosodyDocument
     );
 }
