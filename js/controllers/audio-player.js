@@ -12,7 +12,12 @@ import {
     playPauseWaveform,
     renderWaveformRegions,
     setWaveformTime,
-    highlightWaveformAtTime
+    highlightWaveformAtTime,
+    setWaveformZoom,
+    changeWaveformZoom,
+    resetWaveformZoom,
+    getWaveformZoom,
+    getWaveformZoomLimits
 } from "../audio/waveform.js";
 
 let wavesurfer = null;
@@ -44,6 +49,7 @@ export function initializeAudioPlayer() {
     );
 
     bindKeyboardShortcuts();
+    bindZoomControls();
 
     wavesurfer.on(
         "ready",
@@ -409,4 +415,123 @@ export function addTimeUpdateListener(
  */
 export function clearTimeUpdateListeners() {
     timeUpdateListeners.clear();
+}
+
+
+/**
+ * Binds waveform zoom controls.
+ */
+function bindZoomControls() {
+    const zoomOutButton =
+        $("#waveform-zoom-out");
+
+    const zoomInButton =
+        $("#waveform-zoom-in");
+
+    const zoomResetButton =
+        $("#waveform-zoom-reset");
+
+    const zoomSlider =
+        $("#waveform-zoom");
+
+    const zoomValue =
+        $("#waveform-zoom-value");
+
+    const limits =
+        getWaveformZoomLimits();
+
+    if (zoomSlider) {
+        zoomSlider.min =
+            limits.min;
+
+        zoomSlider.max =
+            limits.max;
+
+        zoomSlider.value =
+            getWaveformZoom();
+
+        zoomSlider.addEventListener(
+            "input",
+            () => {
+                const value =
+                    setWaveformZoom(
+                        zoomSlider.value
+                    );
+
+                updateZoomControls(
+                    value
+                );
+            }
+        );
+    }
+
+    zoomOutButton?.addEventListener(
+        "click",
+        () => {
+            const value =
+                changeWaveformZoom(
+                    -25
+                );
+
+            updateZoomControls(
+                value
+            );
+        }
+    );
+
+    zoomInButton?.addEventListener(
+        "click",
+        () => {
+            const value =
+                changeWaveformZoom(
+                    25
+                );
+
+            updateZoomControls(
+                value
+            );
+        }
+    );
+
+    zoomResetButton?.addEventListener(
+        "click",
+        () => {
+            const value =
+                resetWaveformZoom();
+
+            updateZoomControls(
+                value
+            );
+        }
+    );
+
+    updateZoomControls(
+        getWaveformZoom()
+    );
+}
+
+
+/**
+ * Synchronizes zoom UI controls.
+ *
+ * @param {number} value - Current zoom level.
+ */
+function updateZoomControls(
+    value
+) {
+    const zoomSlider =
+        $("#waveform-zoom");
+
+    const zoomValue =
+        $("#waveform-zoom-value");
+
+    if (zoomSlider) {
+        zoomSlider.value =
+            value;
+    }
+
+    if (zoomValue) {
+        zoomValue.textContent =
+            `${Math.round(value)} px/s`;
+    }
 }

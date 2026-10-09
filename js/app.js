@@ -1,3 +1,5 @@
+console.log("UMUProsody app.js loaded - TEST 2026");
+
 const API_BASE_URL = "/umuprosody-api";
 
 let wavesurfer = null;
@@ -15,6 +17,21 @@ const audioPreview =
 const audioPreviewContainer =
     document.getElementById(
         "audio-preview-container"
+    );
+
+const languageSelect =
+    document.getElementById(
+        "analysis-language"
+    );
+
+const posCheckbox =
+    document.getElementById(
+        "pos-enabled"
+    );
+
+const diarizationCheckbox =
+    document.getElementById(
+        "diarization-enabled"
     );
 
 const transcriptionInput =
@@ -248,6 +265,22 @@ async function analyzeAudio() {
         selectedAudio,
         selectedAudioName || "audio.webm"
     );
+    
+    formData.append(
+        "language",
+        languageSelect.value
+    );
+    
+    formData.append( 
+        "pos",
+        posCheckbox.checked ? "true" : "false"
+    );
+
+    formData.append(
+        "diarization",
+        diarizationCheckbox.checked ? "true" : "false"
+    );
+
 
     const transcription =
         transcriptionInput.value.trim();
@@ -258,6 +291,11 @@ async function analyzeAudio() {
             transcription
         );
     }
+
+    console.log(
+        "Form data:",
+        Object.fromEntries(formData.entries())
+    );
 
     try {
         const response = await fetch(

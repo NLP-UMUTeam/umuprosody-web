@@ -140,7 +140,24 @@
                 </button>
 
             </div>
+        </div>
+        
+        <div class="analysis-options">
+            <label class="analysis-option">
+                <input
+                    id="pos-enabled"
+                    type="checkbox"
+                >
+                <span>POS tagging (Stanza)</span>
+            </label>
 
+            <label class="analysis-option">
+                <input
+                    id="diarization-enabled"
+                    type="checkbox"
+                >
+                <span>Speaker diarization</span>
+            </label>
         </div>
 
     </section>
@@ -180,6 +197,60 @@
             </span>
         </div>
 
+        <div class="waveform-toolbar">
+            <div class="waveform-zoom-controls">
+                <span class="waveform-toolbar-label">
+                    Zoom
+                </span>
+
+                <button
+                    id="waveform-zoom-out"
+                    class="button button-small"
+                    type="button"
+                    aria-label="Zoom out waveform"
+                    title="Zoom out"
+                >
+                    −
+                </button>
+
+                <input
+                    id="waveform-zoom"
+                    class="waveform-zoom-slider"
+                    type="range"
+                    min="20"
+                    max="500"
+                    step="5"
+                    value="50"
+                    aria-label="Waveform zoom"
+                >
+
+                <button
+                    id="waveform-zoom-in"
+                    class="button button-small"
+                    type="button"
+                    aria-label="Zoom in waveform"
+                    title="Zoom in"
+                >
+                    +
+                </button>
+
+                <span
+                    id="waveform-zoom-value"
+                    class="waveform-zoom-value text-muted"
+                >
+                    50 px/s
+                </span>
+
+                <button
+                    id="waveform-zoom-reset"
+                    class="button button-small"
+                    type="button"
+                >
+                    Reset
+                </button>
+            </div>
+        </div>
+
 
         <div
             id="waveform"
@@ -211,6 +282,13 @@
             data-view="overview"
         >
             Overview
+        </button>
+
+        <button
+            type="button"
+            data-view="transcription"
+        >
+            Transcription
         </button>
 
         <button

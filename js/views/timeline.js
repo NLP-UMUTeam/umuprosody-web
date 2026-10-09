@@ -15,6 +15,10 @@ import {
 } from "../controllers/audio-player.js";
 
 import {
+    getSpeakerColor
+} from "../utils/speakers.js";
+
+import {
     renderGapScatter
 } from "../charts/gaps.js";
 
@@ -64,6 +68,11 @@ export async function render(analysis) {
         );
 
     renderAxis(
+        duration
+    );
+
+    renderSpeakers(
+        prosodyDocument,
         duration
     );
 
@@ -154,6 +163,149 @@ function renderAxis(duration) {
             fragment
         );
     }
+}
+
+
+/**
+ * Renders speaker turns on the common timeline.
+ *
+ * The track is hidden when diarization is unavailable.
+ *
+ * @param {Object} prosodyDocument - UMUProsody document.
+ * @param {number} duration - Recording duration.
+ */
+function renderSpeakers(
+    prosodyDocument,
+    duration
+) {
+    const track =
+        $("#timeline-speakers-track");
+
+    const container =
+        $("#timeline-speakers");
+
+    const template =
+        $("#timeline-speaker-template");
+
+    const count =
+        $("#timeline-speaker-count");
+
+    const diarization =
+        prosodyDocument.diarization;
+
+    const turns =
+        prosodyDocument.speaker_turns ?? [];
+
+    if (
+        !track ||
+        !container ||
+        !template
+    ) {
+        return;
+    }
+
+    const enabled =
+        diarization != null;
+
+    track.hidden =
+        !enabled;
+
+    if (!enabled) {
+        return;
+    }
+
+    if (count) {
+        const speakerCount =
+            diarization.speaker_count ?? 0;
+
+        count.textContent =
+            `${speakerCount} speakers · ${turns.length} turns`;
+    }
+
+    for (const turn of turns) {
+        const fragment =
+            template.content.cloneNode(true);
+
+        const item =
+            $(".timeline-speaker", fragment);
+
+        const label =
+            $(".timeline-item-label", fragment);
+
+        positionTimelineItem(
+            item,
+            turn.start,
+            turn.end,
+            duration
+        );
+
+        item.style.setProperty(
+            "--speaker-color",
+            getSpeakerColor(
+                turn.speaker_id
+            )
+        );
+
+        label.textContent =
+            turn.speaker_id ?? "Unknown";
+
+        item.title =
+            `${turn.speaker_id ?? "Unknown speaker"}\n` +
+            buildTimeTitle(
+                turn.start,
+                turn.end
+            );
+
+        item.addEventListener(
+            "click",
+            () => {
+                setWaveformTime(
+                    turn.start
+                );
+
+                showSpeakerSelection(
+                    turn
+                );
+            }
+        );
+
+        container.appendChild(
+            fragment
+        );
+    }
+}
+
+
+/**
+ * Displays information about a selected speaker turn.
+ *
+ * @param {Object} turn - Speaker turn.
+ */
+function showSpeakerSelection(turn) {
+    showSelection(
+        `Speaker: ${turn.speaker_id ?? "Unknown"}`,
+        [
+            {
+                label: "Start",
+                value: formatSeconds(
+                    turn.start
+                ),
+            },
+            {
+                label: "End",
+                value: formatSeconds(
+                    turn.end
+                ),
+            },
+            {
+                label: "Duration",
+                value: formatSeconds(
+                    Number(turn.end) -
+                    Number(turn.start)
+                ),
+            },
+        ]
+    );
 }
 
 

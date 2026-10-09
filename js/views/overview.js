@@ -90,11 +90,27 @@ function populateOverview(
                 getGapDuration(gap),
             0
         );
+        
+        const diarization =
+            prosodyDocument.diarization;
 
-    setText(
-        "#overview-transcription",
-        prosodyDocument.transcription
-    );
+        const speakersMetric =
+            $("#overview-speakers-metric");
+
+        if (speakersMetric) {
+            const hasDiarization =
+                diarization?.speaker_count != null;
+
+            speakersMetric.hidden =
+                !hasDiarization;
+
+            if (hasDiarization) {
+                setText(
+                    "#overview-speakers",
+                    diarization.speaker_count
+                );
+            }
+        }
 
     setText(
         "#overview-duration",

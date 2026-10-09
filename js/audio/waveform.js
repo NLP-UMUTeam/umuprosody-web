@@ -1,17 +1,59 @@
 let wavesurfer = null;
 let regionsPlugin = null;
+
 const waveformRegions =
     new Map();
 
 let activeRegionId = null;
 
-/**
- * Creates the WaveSurfer instance if it does not already exist.
- *
- * @param {Object} options - WaveSurfer initialization options.
- * @param {string} options.container - CSS selector for the waveform container.
- * @returns {Object} WaveSurfer instance.
- */
+let wordClickCallback =
+    null;
+
+let gapClickCallback =
+    null;
+
+const MIN_ZOOM =
+    20;
+
+const MAX_ZOOM =
+    500;
+
+const DEFAULT_ZOOM =
+    50;
+
+let waveformZoom =
+    DEFAULT_ZOOM;
+
+const SPEAKER_COLORS = [
+    [59, 130, 246],
+    [16, 185, 129],
+    [168, 85, 247],
+    [249, 115, 22],
+    [236, 72, 153],
+];
+
+function getSpeakerRegionColor(
+    speakerId,
+    alpha = 0.18
+) {
+    if (!speakerId) {
+        return `rgba(148, 163, 184, ${alpha})`;
+    }
+
+    const match =
+        String(speakerId).match(/(\d+)$/);
+
+    const index = match
+        ? Number(match[1]) % SPEAKER_COLORS.length
+        : 0;
+
+    const [r, g, b] =
+        SPEAKER_COLORS[index];
+
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+
 /**
  * Creates the WaveSurfer instance and its Regions plugin.
  *
@@ -29,6 +71,8 @@ export function createWaveform({
     regionsPlugin =
         WaveSurfer.Regions.create();
 
+    bindRegionEvents();
+
     wavesurfer =
         WaveSurfer.create({
             container,
@@ -39,12 +83,65 @@ export function createWaveform({
             barGap: 1,
             barRadius: 2,
 
+            minPxPerSec:
+                waveformZoom,
+
             plugins: [
                 regionsPlugin,
             ],
         });
 
     return wavesurfer;
+}
+
+
+/**
+ * Binds region interaction events once.
+ */
+function bindRegionEvents() {
+    if (!regionsPlugin) {
+        return;
+    }
+
+    regionsPlugin.on(
+        "region-clicked",
+        (
+            region,
+            event
+        ) => {
+            event.stopPropagation();
+
+            seekToRegionClick(
+                region,
+                event
+            );
+
+            const type =
+                region.data?.type;
+
+            if (
+                type === "word" &&
+                typeof wordClickCallback ===
+                    "function"
+            ) {
+                wordClickCallback(
+                    region.data.token,
+                    region.data.index
+                );
+            }
+
+            if (
+                type === "gap" &&
+                typeof gapClickCallback ===
+                    "function"
+            ) {
+                gapClickCallback(
+                    region.data.gap,
+                    region.data.index
+                );
+            }
+        }
+    );
 }
 
 
@@ -69,20 +166,22 @@ export function clearWaveformRegions() {
  *
  * @param {string|null} audioUrl - Object URL or remote audio URL.
  */
-export async function loadWaveform(
-    audioUrl
-) {
-    const instance =
-        createWaveform();
+export async function loadWaveform(audioUrl) {
+    const instance = createWaveform();
+
+    // Remove annotations belonging to the previous audio.
+    clearWaveformRegions();
+
+    // Reset callbacks associated with previous annotations.
+    wordClickCallback = null;
+    gapClickCallback = null;
 
     if (!audioUrl) {
         instance.empty();
         return;
     }
 
-    await instance.load(
-        audioUrl
-    );
+    await instance.load(audioUrl);
 }
 
 
@@ -136,10 +235,114 @@ export function setWaveformTime(
 
 
 /**
+ * Sets the waveform zoom level.
+ *
+ * The value represents the number of pixels used
+ * to render one second of audio.
+ *
+ * @param {number} value - Pixels per second.
+ * @returns {number} Applied zoom level.
+ */
+export function setWaveformZoom(
+    value
+) {
+    const zoom =
+        Number(value);
+
+    if (!Number.isFinite(zoom)) {
+        return waveformZoom;
+    }
+
+    waveformZoom =
+        Math.min(
+            MAX_ZOOM,
+            Math.max(
+                MIN_ZOOM,
+                zoom
+            )
+        );
+
+    if (wavesurfer) {
+        wavesurfer.zoom(
+            waveformZoom
+        );
+    }
+
+    return waveformZoom;
+}
+
+
+/**
+ * Changes the waveform zoom relative
+ * to its current value.
+ *
+ * @param {number} delta - Zoom increment.
+ * @returns {number} Applied zoom level.
+ */
+export function changeWaveformZoom(
+    delta
+) {
+    const amount =
+        Number(delta);
+
+    if (!Number.isFinite(amount)) {
+        return waveformZoom;
+    }
+
+    return setWaveformZoom(
+        waveformZoom + amount
+    );
+}
+
+
+/**
+ * Restores the default waveform zoom.
+ *
+ * @returns {number} Applied zoom level.
+ */
+export function resetWaveformZoom() {
+    return setWaveformZoom(
+        DEFAULT_ZOOM
+    );
+}
+
+
+/**
+ * Returns the current waveform zoom.
+ *
+ * @returns {number}
+ */
+export function getWaveformZoom() {
+    return waveformZoom;
+}
+
+
+/**
+ * Returns waveform zoom limits.
+ *
+ * @returns {{min: number, max: number, defaultValue: number}}
+ */
+export function getWaveformZoomLimits() {
+    return {
+        min:
+            MIN_ZOOM,
+
+        max:
+            MAX_ZOOM,
+
+        defaultValue:
+            DEFAULT_ZOOM,
+    };
+}
+
+
+/**
  * Renders word and gap regions over the waveform.
  *
  * @param {Object} prosodyDocument - ProsodyDocument returned by UMUProsody.
  * @param {Object} callbacks - Optional interaction callbacks.
+ * @param {Function|null} callbacks.onWordClick - Word click callback.
+ * @param {Function|null} callbacks.onGapClick - Gap click callback.
  */
 export function renderWaveformRegions(
     prosodyDocument,
@@ -152,54 +355,24 @@ export function renderWaveformRegions(
         return;
     }
 
+    wordClickCallback =
+        onWordClick;
+
+    gapClickCallback =
+        onGapClick;
+
     clearWaveformRegions();
 
+    const hasDiarization =
+        Boolean(prosodyDocument.diarization);
+
     renderWordRegions(
-        prosodyDocument.tokens ?? []
+        prosodyDocument.tokens ?? [],
+        hasDiarization
     );
 
     renderGapRegions(
         prosodyDocument.gaps ?? []
-    );
-
-    regionsPlugin.on(
-        "region-clicked",
-        (
-            region,
-            event
-        ) => {
-            event.stopPropagation();
-
-            seekToRegionClick(
-                region,
-                event
-            );
-
-            const type =
-                region.data?.type;
-
-            if (
-                type === "word" &&
-                typeof onWordClick ===
-                    "function"
-            ) {
-                onWordClick(
-                    region.data.token,
-                    region.data.index
-                );
-            }
-
-            if (
-                type === "gap" &&
-                typeof onGapClick ===
-                    "function"
-            ) {
-                onGapClick(
-                    region.data.gap,
-                    region.data.index
-                );
-            }
-        }
     );
 }
 
@@ -267,14 +440,29 @@ function seekToRegionClick(
 }
 
 
-function renderWordRegions(tokens) {
+/**
+ * Renders word regions.
+ *
+ * @param {Array} tokens - Prosody tokens.
+ */
+function renderWordRegions(
+    tokens,
+    hasDiarization = false
+) {
     tokens.forEach(
-        (token, index) => {
+        (
+            token,
+            index
+        ) => {
             const start =
-                Number(token.start);
+                Number(
+                    token.start
+                );
 
             const end =
-                Number(token.end);
+                Number(
+                    token.end
+                );
 
             if (
                 !Number.isFinite(start) ||
@@ -284,20 +472,37 @@ function renderWordRegions(tokens) {
                 return;
             }
 
-            const baseColor =
-                "rgba(59, 130, 246, 0.16)";
+            const speakerId =
+                typeof token.speaker === "string"
+                    ? token.speaker
+                    : token.speaker?.id ??
+                      token.speaker?.speaker_id ??
+                      null;
+
+            const baseColor = hasDiarization
+                ? getSpeakerRegionColor(speakerId, 0.18)
+                : "rgba(59, 130, 246, 0.16)";
+
+            const activeColor = hasDiarization
+                ? getSpeakerRegionColor(speakerId, 0.48)
+                : "rgba(59, 130, 246, 0.48)";
 
             const region =
                 regionsPlugin.addRegion({
-                    id: `word-${index}`,
+                    id:
+                        `word-${index}`,
 
                     start,
                     end,
 
-                    drag: false,
-                    resize: false,
+                    drag:
+                        false,
 
-                    content: "",
+                    resize:
+                        false,
+
+                    content:
+                        "",
 
                     color:
                         baseColor,
@@ -306,9 +511,9 @@ function renderWordRegions(tokens) {
                         type: "word",
                         index,
                         token,
+                        speakerId,
                         baseColor,
-                        activeColor:
-                            "rgba(59, 130, 246, 0.48)",
+                        activeColor,
                     },
                 });
 
@@ -318,22 +523,38 @@ function renderWordRegions(tokens) {
                     region,
                     start,
                     end,
-                    type: "word",
+
+                    type:
+                        "word",
                 }
             );
-
         }
     );
 }
 
-function renderGapRegions(gaps) {
+
+/**
+ * Renders gap regions.
+ *
+ * @param {Array} gaps - Prosody gaps.
+ */
+function renderGapRegions(
+    gaps
+) {
     gaps.forEach(
-        (gap, index) => {
+        (
+            gap,
+            index
+        ) => {
             const start =
-                Number(gap.start);
+                Number(
+                    gap.start
+                );
 
             const end =
-                Number(gap.end);
+                Number(
+                    gap.end
+                );
 
             if (
                 !Number.isFinite(start) ||
@@ -350,26 +571,34 @@ function renderGapRegions(gaps) {
 
             const region =
                 regionsPlugin.addRegion({
-                    id: `gap-${index}`,
+                    id:
+                        `gap-${index}`,
 
                     start,
                     end,
 
-                    drag: false,
-                    resize: false,
+                    drag:
+                        false,
 
-                    content: "",
+                    resize:
+                        false,
+
+                    content:
+                        "",
 
                     color:
                         baseColor,
 
                     data: {
-                        type: "gap",
+                        type:
+                            "gap",
+
                         index,
                         gap,
                         baseColor,
+
                         activeColor:
-                            "rgba(245, 158, 11, 0.65)",
+                            "rgba(107, 114, 128, 0.65)",
                     },
                 });
 
@@ -379,7 +608,9 @@ function renderGapRegions(gaps) {
                     region,
                     start,
                     end,
-                    type: "gap",
+
+                    type:
+                        "gap",
                 }
             );
         }
@@ -387,28 +618,33 @@ function renderGapRegions(gaps) {
 }
 
 
+/**
+ * Returns the display color for a gap region.
+ *
+ * Gap opacity is influenced by the proportion
+ * of speech detected inside the gap.
+ *
+ * @param {Object} gap - Prosody gap.
+ * @returns {string}
+ */
 function getGapRegionColor(gap) {
     const speechRatio =
-        Number(
-            gap.speech_ratio
-        );
+        Number(gap.speech_ratio);
 
     if (!Number.isFinite(speechRatio)) {
-        return "rgba(245, 158, 11, 0.22)";
+        return "rgba(107, 114, 128, 0.22)";
     }
 
     const alpha =
         0.18 +
         Math.min(
             1,
-            Math.max(
-                0,
-                speechRatio
-            )
+            Math.max(0, speechRatio)
         ) * 0.30;
 
-    return `rgba(245, 158, 11, ${alpha})`;
+    return `rgba(107, 114, 128, ${alpha})`;
 }
+
 
 /**
  * Returns the current WaveSurfer instance.
@@ -451,8 +687,9 @@ export function getWaveformDuration() {
 /**
  * Registers a callback for waveform time updates.
  *
- * Prefer using the audio-player controller for view-level subscriptions,
- * since it manages listener cleanup when views change.
+ * Prefer using the audio-player controller for
+ * view-level subscriptions, since it manages
+ * listener cleanup when views change.
  *
  * @param {Function} callback - Receives the current time in seconds.
  * @returns {Function|null} Unsubscribe function when supported.
@@ -462,7 +699,8 @@ export function onWaveformTimeUpdate(
 ) {
     if (
         !wavesurfer ||
-        typeof callback !== "function"
+        typeof callback !==
+            "function"
     ) {
         return null;
     }
@@ -484,12 +722,31 @@ export function destroyWaveform() {
 
     wavesurfer.destroy();
 
-    wavesurfer = null;
+    wavesurfer =
+        null;
+
+    regionsPlugin =
+        null;
+
+    waveformRegions.clear();
+
+    activeRegionId =
+        null;
+
+    wordClickCallback =
+        null;
+
+    gapClickCallback =
+        null;
+
+    waveformZoom =
+        DEFAULT_ZOOM;
 }
 
 
 /**
- * Highlights the word or gap containing the current playback time.
+ * Highlights the word or gap containing
+ * the current playback time.
  *
  * @param {number} time - Current playback time in seconds.
  */
@@ -499,7 +756,11 @@ export function highlightWaveformAtTime(
     const currentTime =
         Number(time);
 
-    if (!Number.isFinite(currentTime)) {
+    if (
+        !Number.isFinite(
+            currentTime
+        )
+    ) {
         clearActiveWaveformRegion();
 
         return;
@@ -523,9 +784,11 @@ export function highlightWaveformAtTime(
 
 
 /**
- * Finds the waveform region containing the given time.
+ * Finds the waveform region containing
+ * the given time.
  *
- * Words take precedence over gaps if regions overlap.
+ * Words take precedence over gaps if
+ * regions overlap.
  *
  * @param {number} time - Playback time in seconds.
  * @returns {Object|null}
@@ -533,7 +796,8 @@ export function highlightWaveformAtTime(
 function findRegionAtTime(
     time
 ) {
-    let activeGap = null;
+    let activeGap =
+        null;
 
     for (
         const entry
@@ -616,26 +880,6 @@ function clearActiveWaveformRegion() {
             "active"
         );
 
-    activeRegionId = null;
+    activeRegionId =
+        null;
 }
-
-
-/**
- * Applies a background color to a WaveSurfer region.
- */
-function applyRegionColor(
-    region,
-    color
-) {
-    if (
-        !region?.element ||
-        !color
-    ) {
-        return;
-    }
-
-    region.element.style.backgroundColor =
-        color;
-}
-
-

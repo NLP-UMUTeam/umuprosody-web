@@ -1,3 +1,106 @@
+.transcription-cue {
+    display: block;
+    width: 100%;
+    padding: 0.9rem 1rem;
+    margin-bottom: 0.65rem;
+
+    border: 0;
+    border-left: 4px solid var(--speaker-color);
+    border-radius: 0.4rem;
+
+    background: rgba(148, 163, 184, 0.07);
+    color: inherit;
+
+    text-align: left;
+    font: inherit;
+
+    transition: background 0.15s ease;
+}
+
+.transcription-cue:hover {
+    background: rgba(148, 163, 184, 0.15);
+}
+
+.transcription-cue:focus-visible {
+    outline: 2px solid var(--speaker-color);
+    outline-offset: 2px;
+}
+
+.transcription-cue-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+
+    margin-bottom: 0.45rem;
+}
+
+.transcription-cue-speaker {
+    color: var(--speaker-color);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.transcription-cue-time {
+    color: var(--color-text-muted, #94a3b8);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.transcription-cue-text {
+    font-size: 0.95rem;
+    line-height: 1.65;
+}
+
+.transcription-cue-seek {
+    border: none;
+    background: transparent;
+    padding: 0;
+    font: inherit;
+    cursor: pointer;
+}
+
+.transcription-cue-seek:hover {
+    text-decoration: underline;
+}
+
+.transcription-cue-paragraph {
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 0.35rem 0;
+
+    border: none;
+    background: transparent;
+    color: inherit;
+
+    font: inherit;
+    font-size: 0.95rem;
+    line-height: 1.65;
+    text-align: left;
+
+    cursor: pointer;
+}
+
+.transcription-cue-paragraph + .transcription-cue-paragraph {
+    margin-top: 0.35rem;
+}
+
+.transcription-cue-paragraph:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--speaker-color);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+}
+
+.transcription-cue-paragraph:focus-visible,
+.transcription-cue-seek:focus-visible {
+    outline: 2px solid var(--speaker-color);
+    outline-offset: 2px;
+    border-radius: 2px;
+}
+
 .token-list {
     display: flex;
     flex-wrap: wrap;

@@ -48,6 +48,8 @@ import * as tokensView
 import * as dataView
     from "../views/data.js";
 
+import * as transcriptionView
+    from "../views/transcription.js";
     
 
 /**
@@ -217,6 +219,12 @@ function showAnalysisView(view) {
             );
             break;
 
+        case "transcription":
+            transcriptionView.render(
+                analysis
+            );
+            break;
+
         case "prosody":
             prosodyView.render(
                 analysis
@@ -297,6 +305,15 @@ async function handleAnalyze() {
             ?.value
             ?.trim() || null;
 
+    const language =
+        $("#analysis-language")?.value || "es";
+
+    const pos =
+        $("#pos-enabled")?.checked ?? false;
+
+    const diarization =
+        $("#diarization-enabled")?.checked ?? false;
+
     updateAnalysis(
         analysis.id,
         {
@@ -320,6 +337,9 @@ async function handleAnalyze() {
                 audio: analysis.audio,
                 filename: analysis.name,
                 transcription,
+                language,
+                pos,
+                diarization,
             });
 
         updateAnalysis(

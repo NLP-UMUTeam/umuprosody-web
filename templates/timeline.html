@@ -31,6 +31,28 @@
             </div>
 
 
+            <section
+                id="timeline-speakers-track"
+                class="timeline-track"
+                hidden
+            >
+                <header class="timeline-track-header">
+                    <span class="timeline-track-title">
+                        Speakers
+                    </span>
+
+                    <span
+                        id="timeline-speaker-count"
+                        class="text-muted"
+                    ></span>
+                </header>
+
+                <div
+                    id="timeline-speakers"
+                    class="timeline-lane timeline-speaker-lane"
+                ></div>
+            </section>
+
             <section class="timeline-track">
 
                 <header class="timeline-track-header">
@@ -186,6 +208,15 @@
     <template id="timeline-property-template">
         <dt></dt>
         <dd></dd>
+    </template>
+    
+    <template id="timeline-speaker-template">
+        <button
+            type="button"
+            class="timeline-item timeline-speaker"
+        >
+            <span class="timeline-item-label"></span>
+        </button>
     </template>
 
 </section>

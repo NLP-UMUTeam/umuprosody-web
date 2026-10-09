@@ -3,6 +3,11 @@ import {
 } from "../utils/dom.js";
 
 import {
+    formatNumber,
+    formatRatio
+} from "../utils/format.js";
+
+import {
     loadTemplate
 } from "../utils/template.js";
 
@@ -29,6 +34,14 @@ import {
 import {
     renderProsodicDistributions
 } from "../charts/distributions.js";
+
+import {
+    renderAdvancedRhythmChart
+} from "../charts/advanced-rhythm.js";
+
+import {
+    renderContourShape
+} from "../charts/contour-shape.js";
 
 /**
  * Renders the prosody view for the active analysis.
@@ -93,6 +106,26 @@ export async function render(analysis) {
     );
 
     renderProsodicDistributions(
+        prosodyDocument
+    );
+
+    renderVoiceQuality(
+        prosodyDocument
+    );
+
+    renderAdvancedRhythmMetrics(
+        prosodyDocument
+    );
+
+    renderAdvancedRhythmChart(
+        prosodyDocument
+    );
+
+    renderDynamicsMetrics(
+        prosodyDocument
+    );
+
+    renderContourShape(
         prosodyDocument
     );
 }
@@ -351,4 +384,348 @@ function formatMetricValue(
     return unit
         ? `${formatted} ${unit}`
         : formatted;
+}
+
+
+function renderVoiceQuality(
+    prosodyDocument
+) {
+    const container =
+        $("#voice-quality-metrics");
+
+    const template =
+        $("#metric-template");
+
+    if (
+        !container ||
+        !template
+    ) {
+        return;
+    }
+
+    const voiceQuality =
+        prosodyDocument.summary
+            ?.voice_quality ?? {};
+
+    const metrics = [
+        {
+            label:
+                "Voicing ratio",
+
+            value:
+                formatRatio(
+                    voiceQuality.voicing_ratio
+                ),
+        },
+
+        {
+            label:
+                "Mean HNR",
+
+            value:
+                formatNumber(
+                    voiceQuality.mean_hnr,
+                    2,
+                    "dB"
+                ),
+        },
+
+        {
+            label:
+                "Local jitter",
+
+            value:
+                formatRatio(
+                    voiceQuality.jitter_local
+                ),
+        },
+
+        {
+            label:
+                "Local shimmer",
+
+            value:
+                formatRatio(
+                    voiceQuality.shimmer_local
+                ),
+        },
+
+        {
+            label:
+                "Shimmer",
+
+            value:
+                formatNumber(
+                    voiceQuality.shimmer_local_db,
+                    2,
+                    "dB"
+                ),
+        },
+    ];
+
+    container.innerHTML =
+        "";
+
+    for (
+        const metric
+        of metrics
+    ) {
+        const fragment =
+            template.content.cloneNode(
+                true
+            );
+
+        const label =
+            $(".metric-label", fragment);
+
+        const value =
+            $(".metric-value", fragment);
+
+        label.textContent =
+            metric.label;
+
+        value.textContent =
+            metric.value;
+
+        container.appendChild(
+            fragment
+        );
+    }
+}
+
+function renderAdvancedRhythmMetrics(
+    prosodyDocument
+) {
+    const container =
+        $("#advanced-rhythm-metrics");
+
+    const template =
+        $("#metric-template");
+
+    if (
+        !container ||
+        !template
+    ) {
+        return;
+    }
+
+    const rhythm =
+        prosodyDocument.summary
+            ?.advanced_rhythm ?? {};
+
+    const metrics = [
+        {
+            label:
+                "Speech bursts",
+
+            value:
+                formatNumber(
+                    rhythm.aligned_burst_count,
+                    0
+                ),
+        },
+
+        {
+            label:
+                "Mean burst duration",
+
+            value:
+                formatNumber(
+                    rhythm.aligned_burst_duration_mean,
+                    3,
+                    "s"
+                ),
+        },
+
+        {
+            label:
+                "Mean tokens per burst",
+
+            value:
+                formatNumber(
+                    rhythm.aligned_burst_tokens_mean,
+                    2
+                ),
+        },
+
+        {
+            label:
+                "Rhythmic regularity",
+
+            value:
+                formatNumber(
+                    rhythm.rhythmic_regularity,
+                    3
+                ),
+        },
+
+        {
+            label:
+                "Tempo variability",
+
+            value:
+                formatNumber(
+                    rhythm.tempo_variability,
+                    3
+                ),
+        },
+
+        {
+            label:
+                "Mean inter-word gap",
+
+            value:
+                formatNumber(
+                    rhythm.inter_word_gap_duration_mean,
+                    3,
+                    "s"
+                ),
+        },
+    ];
+
+    container.innerHTML =
+        "";
+
+    for (
+        const metric
+        of metrics
+    ) {
+        const fragment =
+            template.content.cloneNode(
+                true
+            );
+
+        const label =
+            $(".metric-label", fragment);
+
+        const value =
+            $(".metric-value", fragment);
+
+        label.textContent =
+            metric.label;
+
+        value.textContent =
+            metric.value;
+
+        container.appendChild(
+            fragment
+        );
+    }
+}
+
+function renderDynamicsMetrics(
+    prosodyDocument
+) {
+    const container =
+        $("#dynamics-metrics");
+
+    const template =
+        $("#metric-template");
+
+    if (
+        !container ||
+        !template
+    ) {
+        return;
+    }
+
+    const dynamics =
+        prosodyDocument.summary
+            ?.dynamics ?? {};
+
+    const metrics = [
+        {
+            label:
+                "Pitch direction changes",
+
+            value:
+                formatNumber(
+                    dynamics.pitch_direction_changes,
+                    0
+                ),
+        },
+
+        {
+            label:
+                "Pitch change ratio",
+
+            value:
+                formatRatio(
+                    dynamics.pitch_direction_change_ratio
+                ),
+        },
+
+        {
+            label:
+                "Pitch mean abs. step",
+
+            value:
+                formatNumber(
+                    dynamics.pitch_mean_abs_step,
+                    2,
+                    "Hz"
+                ),
+        },
+
+        {
+            label:
+                "Energy direction changes",
+
+            value:
+                formatNumber(
+                    dynamics.energy_direction_changes,
+                    0
+                ),
+        },
+
+        {
+            label:
+                "Energy change ratio",
+
+            value:
+                formatRatio(
+                    dynamics.energy_direction_change_ratio
+                ),
+        },
+
+        {
+            label:
+                "Energy mean abs. step",
+
+            value:
+                formatNumber(
+                    dynamics.energy_mean_abs_step,
+                    4
+                ),
+        },
+    ];
+
+    container.innerHTML =
+        "";
+
+    for (
+        const metric
+        of metrics
+    ) {
+        const fragment =
+            template.content.cloneNode(
+                true
+            );
+
+        const label =
+            $(".metric-label", fragment);
+
+        const value =
+            $(".metric-value", fragment);
+
+        label.textContent =
+            metric.label;
+
+        value.textContent =
+            metric.value;
+
+        container.appendChild(
+            fragment
+        );
+    }
 }

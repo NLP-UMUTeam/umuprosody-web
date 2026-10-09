@@ -24,4 +24,86 @@ export function formatTime(seconds) {
         ":" +
         String(remainingSeconds).padStart(2, "0")
     );
-} 
+}
+
+
+export function formatNumber(
+    value,
+    decimals = 2,
+    unit = ""
+) {
+    const number =
+        Number(value);
+
+    if (!Number.isFinite(number)) {
+        return "—";
+    }
+
+    const formatted =
+        number.toFixed(
+            decimals
+        );
+
+    return unit
+        ? `${formatted} ${unit}`
+        : formatted;
+}
+
+
+export function formatRatio(
+    value,
+    decimals = 1
+) {
+    const number =
+        Number(value);
+
+    if (!Number.isFinite(number)) {
+        return "—";
+    }
+
+    return `${(
+        number * 100
+    ).toFixed(decimals)}%`;
+}
+
+
+export function formatSeconds(
+    value,
+    decimals = 3
+) {
+    const number =
+        Number(value);
+
+    if (!Number.isFinite(number)) {
+        return "—";
+    }
+
+    return `${number.toFixed(
+        decimals
+    )} s`;
+}
+
+
+export function formatInterval(
+    start,
+    end,
+    decimals = 3
+) {
+    const startTime =
+        Number(start);
+
+    const endTime =
+        Number(end);
+
+    if (
+        !Number.isFinite(startTime) ||
+        !Number.isFinite(endTime)
+    ) {
+        return "—";
+    }
+
+    return (
+        `${startTime.toFixed(decimals)} – ` +
+        `${endTime.toFixed(decimals)} s`
+    );
+}

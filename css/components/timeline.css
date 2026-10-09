@@ -212,6 +212,30 @@
         brightness(0.9);
 }
 
+.timeline-speaker-lane {
+    position: relative;
+}
+
+.timeline-speaker {
+    background: var(--speaker-color, #9CA3AF);
+    border: 1px solid var(--speaker-color, #9CA3AF);
+    color: #ffffff;
+    overflow: hidden;
+}
+
+.timeline-speaker:hover {
+    filter: brightness(0.9);
+}
+
+.timeline-speaker:focus-visible {
+    outline: 2px solid var(--speaker-color, #9CA3AF);
+    outline-offset: 2px;
+}
+
+.timeline-track[hidden] {
+    display: none !important;
+}
+
 @media (max-width: 700px) {
     .timeline-lane {
         height: 2.75rem;

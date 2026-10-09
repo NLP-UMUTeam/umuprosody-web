@@ -88,6 +88,135 @@
 
         <section class="panel">
             <header class="panel-header">
+                <h3>Voice quality</h3>
+
+                <p class="text-muted">
+                    Acoustic measures related to voicing stability and harmonic structure.
+                </p>
+            </header>
+
+            <div
+                id="voice-quality-metrics"
+                class="metrics-grid"
+            >
+            </div>
+        </section>
+
+        <section class="panel">
+            <header class="panel-header">
+                <h3>Advanced rhythm</h3>
+
+                <p class="text-muted">
+                    Higher-level rhythm measures derived from gap patterns
+                    and aligned speech bursts.
+                </p>
+            </header>
+
+            <div
+                id="advanced-rhythm-metrics"
+                class="metrics-grid"
+            >
+            </div>
+
+            <div class="chart-section">
+                <header class="chart-section-header">
+                    <h4>Inter-word gap classes</h4>
+
+                    <span class="text-muted">
+                        Distribution of short, medium and long gaps
+                    </span>
+                </header>
+
+                <div class="chart-container">
+                    <div
+                        id="advanced-rhythm-gaps-chart"
+                        class="chart chart-compact"
+                    >
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <section class="panel">
+            <header class="panel-header">
+                <h3>Dynamics</h3>
+
+                <p class="text-muted">
+                    Changes in pitch and energy between consecutive aligned tokens.
+                </p>
+            </header>
+
+            <div
+                id="dynamics-metrics"
+                class="metrics-grid"
+            >
+            </div>
+        </section>
+
+
+        <section class="panel">
+            <header class="panel-header">
+                <h3>Contour shape</h3>
+
+                <p class="text-muted">
+                    Peak structure and curve variation in pitch and energy.
+                </p>
+            </header>
+
+            <div class="grid grid-2">
+                <article class="contour-shape-card">
+                    <header class="contour-shape-header">
+                        <h4>Pitch</h4>
+
+                        <div
+                            id="pitch-contour-summary"
+                            class="text-muted"
+                        >
+                        </div>
+                    </header>
+
+                    <div
+                        id="pitch-peak-position"
+                        class="peak-position"
+                    >
+                    </div>
+
+                    <div
+                        id="pitch-contour-metrics"
+                        class="metrics-grid"
+                    >
+                    </div>
+                </article>
+
+                <article class="contour-shape-card">
+                    <header class="contour-shape-header">
+                        <h4>Energy</h4>
+
+                        <div
+                            id="energy-contour-summary"
+                            class="text-muted"
+                        >
+                        </div>
+                    </header>
+
+                    <div
+                        id="energy-peak-position"
+                        class="peak-position"
+                    >
+                    </div>
+
+                    <div
+                        id="energy-contour-metrics"
+                        class="metrics-grid"
+                    >
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <section class="panel">
+            <header class="panel-header">
                 <h3>Prosodic profile</h3>
             </header>
 

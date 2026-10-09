@@ -10,14 +10,13 @@ import {
 export async function analyzeAudio({
     audio,
     filename,
-    transcription = null,
+    transcription,
+    language = "es",
+    pos = false,
+    diarization = false,
 }) {
     const formData =
         new FormData();
-
-    const language =
-        $("#analysis-language")?.value ??
-        "es";
 
     formData.append(
         "audio",
@@ -36,6 +35,16 @@ export async function analyzeAudio({
             transcription
         );
     }
+
+    formData.append(
+        "pos",
+        String(pos)
+    );
+
+    formData.append(
+        "diarization",
+        String(diarization)
+    );
 
     const response =
         await fetch(

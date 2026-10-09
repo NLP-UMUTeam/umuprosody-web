@@ -13,3 +13,35 @@
     z-index:
         10 !important;
 }
+
+
+.waveform-toolbar {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: var(--space-2);
+}
+
+.waveform-zoom-controls {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.waveform-toolbar-label {
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.waveform-zoom-slider {
+    width: 10rem;
+}
+
+.waveform-zoom-value {
+    min-width: 4.5rem;
+    font-size: 0.8rem;
+    text-align: center;
+}
+
+#waveform {
+    overflow-x: auto;
+}
