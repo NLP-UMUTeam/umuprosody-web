@@ -246,3 +246,130 @@
             0.65rem;
     }
 }
+
+
+/* Optional PoS visualization */
+
+.timeline-word-controls {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.timeline-pos-control {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+    cursor: pointer;
+}
+
+.timeline-pos-control[hidden],
+.timeline-pos-legend[hidden] {
+    display: none;
+}
+
+/* Muted grammatical category palette */
+
+.timeline-word[data-pos="NOUN"],
+.timeline-pos-marker[data-pos="NOUN"] {
+    --pos-color: #d6e8fa;
+}
+
+.timeline-word[data-pos="PROPN"],
+.timeline-pos-marker[data-pos="PROPN"] {
+    --pos-color: #bddbf4;
+}
+
+.timeline-word[data-pos="VERB"],
+.timeline-pos-marker[data-pos="VERB"] {
+    --pos-color: #f8dfc6;
+}
+
+.timeline-word[data-pos="AUX"],
+.timeline-pos-marker[data-pos="AUX"] {
+    --pos-color: #f3e8d5;
+}
+
+.timeline-word[data-pos="ADJ"],
+.timeline-pos-marker[data-pos="ADJ"] {
+    --pos-color: #e5dafa;
+}
+
+.timeline-word[data-pos="ADV"],
+.timeline-pos-marker[data-pos="ADV"] {
+    --pos-color: #f4d9e8;
+}
+
+.timeline-word[data-pos="PRON"],
+.timeline-pos-marker[data-pos="PRON"] {
+    --pos-color: #d6eee9;
+}
+
+.timeline-word[data-pos="DET"],
+.timeline-pos-marker[data-pos="DET"] {
+    --pos-color: #e4ecd0;
+}
+
+.timeline-word[data-pos="ADP"],
+.timeline-pos-marker[data-pos="ADP"] {
+    --pos-color: #f5e9cd;
+}
+
+.timeline-word[data-pos="CCONJ"],
+.timeline-pos-marker[data-pos="CCONJ"] {
+    --pos-color: #e1e4ed;
+}
+
+.timeline-word[data-pos="SCONJ"],
+.timeline-pos-marker[data-pos="SCONJ"] {
+    --pos-color: #d5e2ec;
+}
+
+.timeline-word[data-pos="INTJ"],
+.timeline-pos-marker[data-pos="INTJ"] {
+    --pos-color: #f8d5d5;
+}
+
+/* PoS colors */
+
+#timeline-words.show-pos .timeline-word[data-pos] {
+    background: var(--pos-color);
+    border-color: var(--pos-color);
+}
+
+/* Playback highlight */
+
+#timeline-words.show-pos .timeline-word.playing {
+    border-color: var(--color-primary);
+
+    box-shadow:
+        inset 0 0 0 1px
+        var(--color-primary);
+}
+
+/* Legend */
+
+.timeline-pos-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-3);
+    margin-top: var(--space-2);
+}
+
+.timeline-pos-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+}
+
+.timeline-pos-marker {
+    width: 11px;
+    height: 11px;
+    border-radius: 3px;
+    border: 1px solid var(--color-border);
+    background: var(--pos-color, #e5e7eb);
+}

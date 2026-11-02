@@ -1,0 +1,53 @@
+.linguistic-pos-chart {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin-top: var(--space-4);
+}
+
+.linguistic-pos-row {
+    display: grid;
+    grid-template-columns: 110px minmax(0, 1fr) 90px;
+    gap: var(--space-3);
+    align-items: center;
+}
+
+.linguistic-pos-label {
+    font-size: var(--font-size-xs);
+}
+
+.linguistic-pos-track {
+    height: 12px;
+    background: var(--color-surface);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+}
+
+.linguistic-pos-bar {
+    height: 100%;
+    background: var(--color-primary);
+    border-radius: var(--radius-md);
+}
+
+.linguistic-pos-value {
+    text-align: right;
+    font-size: var(--font-size-xs);
+    font-variant-numeric: tabular-nums;
+}
+
+.linguistic-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.linguistic-group p {
+    margin: 0;
+}
+
+@media (max-width: 600px) {
+    .linguistic-pos-row {
+        grid-template-columns: 90px minmax(0, 1fr) 75px;
+        gap: var(--space-2);
+    }
+}

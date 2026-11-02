@@ -41,9 +41,17 @@
 
             <header class="panel-header">
                 <div>
-                    <h3 id="token-inspector-title">
-                        Select a token
-                    </h3>
+                    <div class="token-title-row">
+                        <h3 id="token-inspector-title">
+                            Select a token
+                        </h3>
+
+                        <div
+                            id="token-pos-badges"
+                            class="token-pos-badges"
+                            hidden
+                        ></div>
+                    </div>
 
                     <p
                         id="token-inspector-time"
@@ -101,8 +109,23 @@
                     <dl
                         id="token-normalized-features"
                         class="property-list"
+                    ></dl>
+
+                    <table
+                        id="token-normalized-table"
+                        class="token-normalized-table"
+                        hidden
                     >
-                    </dl>
+                        <thead>
+                            <tr>
+                                <th>Feature</th>
+                                <th>Global Z</th>
+                                <th>Speaker Z</th>
+                            </tr>
+                        </thead>
+
+                        <tbody></tbody>
+                    </table>
                 </section>
 
 

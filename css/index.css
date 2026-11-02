@@ -51,12 +51,6 @@
 @import url("./components/transcription.css")
     layer(components);
 
-@import url("./components/tokens.css")
-    layer(components);
-
-@import url("./components/inspector.css")
-    layer(components);
-
 @import url("./components/syllables.css")
     layer(components);
 
@@ -64,6 +58,9 @@
     layer(components);
 
 @import url("./components/badges.css")
+    layer(components);
+	
+@import url("./components/speakers.css")
     layer(components);
 
 @import url("./components/charts.css")
@@ -97,6 +94,9 @@
     layer(components);
 
 @import url("./components/gaps.css")
+    layer(components);
+
+@import url("./components/linguistic-prosody.css")
     layer(components);
 
 @import url("./components/tokens.css")

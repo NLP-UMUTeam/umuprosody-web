@@ -402,6 +402,64 @@
     </section>
 
 
+    <section
+        id="linguistic-prosody-panel"
+        class="panel"
+        hidden
+    >
+        <header class="panel-header">
+            <h3>Linguistic prosody</h3>
+
+            <p class="text-muted">
+                Acoustic characteristics grouped by
+                grammatical category and word function.
+            </p>
+        </header>
+
+        <div class="grid grid-2">
+            <section class="chart-section">
+                <header class="chart-section-header">
+                    <h4>Content vs. function words</h4>
+                </header>
+
+                <div
+                    id="linguistic-word-groups"
+                    class="grid grid-2"
+                ></div>
+            </section>
+
+            <section class="chart-section">
+                <header class="chart-section-header">
+                    <h4>Prosodic features by PoS</h4>
+                </header>
+
+                <label for="linguistic-prosody-metric">
+                    Acoustic feature
+                </label>
+
+                <select
+                    id="linguistic-prosody-metric"
+                    class="form-control"
+                >
+                    <option value="duration">
+                        Duration
+                    </option>
+                    <option value="f0">
+                        Pitch
+                    </option>
+                    <option value="energy">
+                        Energy
+                    </option>
+                </select>
+
+                <div
+                    id="linguistic-pos-chart"
+                    class="linguistic-pos-chart"
+                ></div>
+            </section>
+        </div>
+    </section>
+
     <template id="metric-template">
         <article class="metric">
             <span class="metric-label"></span>

@@ -288,17 +288,10 @@ function renderTokenInspector(
             );
     }
 
-    renderRawFeatures(
-        token
-    );
-
-    renderNormalizedFeatures(
-        token
-    );
-
-    renderSymbolicFeatures(
-        token
-    );
+	renderTokenPos(token);
+    renderRawFeatures(token);
+    renderNormalizedFeatures(token);
+    renderSymbolicFeatures(token);
 
     renderSyllables(
         token,
@@ -384,47 +377,103 @@ function renderRawFeatures(
 }
 
 
+
 /**
- * Renders normalized token features.
+ * Renders global and optional speaker-normalized features.
  */
-function renderNormalizedFeatures(
-    token
-) {
-    const metrics = [
+function renderNormalizedFeatures(token) {
+    const list =
+        $("#token-normalized-features");
+
+    const table =
+        $("#token-normalized-table");
+
+    if (!list || !table) {
+        return;
+    }
+
+    const global =
+        token.normalized ?? {};
+
+    const speaker =
+        token.feats?.speaker_normalized;
+
+    list.hidden = true;
+    table.hidden = !false;
+
+    const features = [
         {
-            label: "F0 z-score",
-            value:
-                formatNumber(
-                    token.normalized
-                        ?.f0_z,
-                    2
-                ),
+            label: "F0",
+            key: "f0_z",
         },
         {
-            label: "Energy z-score",
-            value:
-                formatNumber(
-                    token.normalized
-                        ?.energy_z,
-                    2
-                ),
+            label: "Energy",
+            key: "energy_z",
         },
         {
-            label: "Duration z-score",
-            value:
-                formatNumber(
-                    token.normalized
-                        ?.duration_z,
-                    2
-                ),
+            label: "Duration",
+            key: "duration_z",
         },
     ];
 
-    renderPropertyList(
-        "#token-normalized-features",
-        metrics
-    );
+
+    const tbody =
+        table.querySelector("tbody");
+
+    tbody.replaceChildren();
+
+    for (const feature of features) {
+        const row =
+            document.createElement("tr");
+
+        const name =
+            document.createElement("td");
+
+        name.textContent =
+            feature.label;
+
+        const globalCell =
+            document.createElement("td");
+
+        globalCell.textContent =
+            formatOptionalNumber(
+                global[feature.key]
+            );
+
+        const speakerCell =
+            document.createElement("td");
+
+        speakerCell.textContent =
+            formatOptionalNumber(
+                speaker?.[feature.key]
+            );
+
+        row.append(
+            name,
+            globalCell,
+            speakerCell
+        );
+
+        tbody.appendChild(row);
+    }
 }
+
+
+/**
+ * Formats nullable numeric values without treating null as zero.
+ */
+function formatOptionalNumber(value) {
+    if (value == null || value === "") {
+        return "—";
+    }
+
+    const number = Number(value);
+
+    return Number.isFinite(number)
+        ? number.toFixed(2)
+        : "—";
+}
+
 
 
 /**
@@ -1005,5 +1054,44 @@ function renderTokenSpeaker(token) {
             Number.isFinite(value)
                 ? `· Temporal overlap: ${(value * 100).toFixed(1)}%`
                 : "";
+    }
+}
+
+/**
+ * Renders linguistic PoS annotations for the selected token.
+ */
+function renderTokenPos(token) {
+    const container =
+        $("#token-pos-badges");
+
+    if (!container) {
+        return;
+    }
+
+    container.replaceChildren();
+
+    const annotations =
+        token.linguistic?.words ?? [];
+
+    const validAnnotations =
+        annotations.filter(word => word.pos);
+
+    container.hidden =
+        validAnnotations.length === 0;
+
+    for (const word of validAnnotations) {
+        const badge =
+            document.createElement("span");
+
+        badge.className =
+            "token-pos-badge";
+
+        badge.textContent =
+            word.pos;
+
+        badge.title =
+            `${word.text}: ${word.pos}`;
+
+        container.appendChild(badge);
     }
 }

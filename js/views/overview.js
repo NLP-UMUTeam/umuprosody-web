@@ -53,6 +53,10 @@ export async function render(analysis) {
     renderAlignmentQualityMetrics(
         analysis.document
     );
+	
+	renderLinguisticMetrics(
+		analysis.document
+	);	
 }
 
 
@@ -356,4 +360,83 @@ function renderAlignmentQualityMetrics(
             fragment
         );
     }
+}
+
+/**
+ * Renders optional linguistic annotation metrics.
+ */
+function renderLinguisticMetrics(prosodyDocument) {
+    const panel =
+        $("#overview-linguistic-panel");
+
+    if (!panel) {
+        return;
+    }
+
+    const linguistic =
+        prosodyDocument.summary?.linguistic;
+
+    const hasLinguisticData =
+        linguistic?.word_count != null &&
+        linguistic?.pos_counts != null;
+
+    panel.hidden =
+        !hasLinguisticData;
+
+    if (!hasLinguisticData) {
+        return;
+    }
+
+    const categoryCount =
+        Object.keys(
+            linguistic.pos_counts
+        ).length;
+
+    setText(
+        "#overview-linguistic-words",
+        linguistic.word_count
+    );
+
+    setText(
+        "#overview-linguistic-categories",
+        categoryCount
+    );
+
+    setText(
+        "#overview-content-words",
+        formatCountRatio(
+            linguistic.content_word_count,
+            linguistic.content_word_ratio
+        )
+    );
+
+    setText(
+        "#overview-function-words",
+        formatCountRatio(
+            linguistic.function_word_count,
+            linguistic.function_word_ratio
+        )
+    );
+}
+
+
+/**
+ * Formats a count and its proportion.
+ */
+function formatCountRatio(count, ratio) {
+    if (count == null) {
+        return "—";
+    }
+
+    if (
+        ratio == null ||
+        !Number.isFinite(Number(ratio))
+    ) {
+        return String(count);
+    }
+
+    return (
+        `${count} (` +
+        `${(Number(ratio) * 100).toFixed(1)}%)`
+    );
 }

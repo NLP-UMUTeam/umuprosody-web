@@ -20,6 +20,10 @@ import {
 } from "../charts/prosody-timeseries.js";
 
 import {
+    renderLinguisticProsody
+} from "../charts/linguistic-prosody.js";
+
+import {
     renderSymbolicDistributions
 } from "../charts/symbolic-distributions.js";
 
@@ -128,6 +132,10 @@ export async function render(analysis) {
     renderContourShape(
         prosodyDocument
     );
+	
+	renderLinguisticProsody(
+		prosodyDocument
+	);	
 }
 
 

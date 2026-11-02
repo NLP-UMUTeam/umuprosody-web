@@ -80,6 +80,10 @@ export async function render(analysis) {
         prosodyDocument.tokens ?? [],
         duration
     );
+	
+	setupPosVisualization(
+		prosodyDocument.tokens ?? []
+	);
 
     renderSyllables(
         prosodyDocument.tokens ?? [],
@@ -1225,4 +1229,107 @@ function clearTimelinePlaybackState() {
                 );
             }
         );
+}
+
+
+/**
+ * Applies PoS colors automatically when available.
+ */
+function setupPosVisualization(tokens) {
+    const words =
+        $("#timeline-words");
+
+    const legend =
+        $("#timeline-pos-legend");
+
+    if (!words || !legend) {
+        return;
+    }
+
+    const availablePos =
+        new Set();
+
+    tokens.forEach((token, index) => {
+        const annotations =
+            token.linguistic?.words ?? [];
+
+        const pos =
+            annotations.find(word => word.pos)?.pos;
+
+        const item =
+            words.querySelector(
+                `.timeline-word[data-token-index="${index}"]`
+            );
+
+        if (!item || !pos) {
+            return;
+        }
+
+        item.dataset.pos = pos;
+
+        annotations.forEach(word => {
+            if (word.pos) {
+                availablePos.add(word.pos);
+            }
+        });
+
+        item.title +=
+            "\nPoS: " +
+            annotations
+                .filter(word => word.pos)
+                .map(word => `${word.text}: ${word.pos}`)
+                .join(", ");
+    });
+
+    const hasPos =
+        availablePos.size > 0;
+
+    words.classList.toggle(
+        "show-pos",
+        hasPos
+    );
+
+    legend.hidden =
+        !hasPos;
+
+    if (hasPos) {
+        renderPosLegend(
+            legend,
+            availablePos
+        );
+    }
+}
+
+
+/**
+ * Creates the PoS legend using categories present
+ * in the current analysis.
+ */
+function renderPosLegend(container, categories) {
+    container.replaceChildren();
+
+    for (const pos of [...categories].sort()) {
+        const item =
+            document.createElement("span");
+
+        item.className =
+            "timeline-pos-legend-item";
+
+        const marker =
+            document.createElement("span");
+
+        marker.className =
+            "timeline-pos-marker";
+
+        marker.dataset.pos = pos;
+
+        const label =
+            document.createElement("span");
+
+        label.textContent = pos;
+
+        item.append(marker, label);
+
+        container.appendChild(item);
+    }
 }
