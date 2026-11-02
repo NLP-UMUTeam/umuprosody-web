@@ -146,6 +146,30 @@
 }
 
 
+.token-speaker-info {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+}
+
+.token-speaker-info.hidden {
+    display: none;
+}
+
+.token-speaker-color {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.token-item.has-speaker {
+    border-left: 3px solid
+        var(--speaker-color);
+}
+
 @media (max-width: 800px) {
     .token-browser {
         grid-template-columns:
@@ -157,3 +181,4 @@
             18rem;
     }
 }
+

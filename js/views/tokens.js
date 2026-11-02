@@ -14,6 +14,10 @@ import {
     addTimeUpdateListener
 } from "../controllers/audio-player.js";
 
+import {
+    getSpeakerColor
+} from "../utils/speakers.js";
+
 let currentAnalysis =
     null;
 
@@ -139,6 +143,28 @@ function renderTokenList(
             item.dataset.tokenIndex =
                 String(index);
 
+            const speakerId =
+                token.speaker?.id ?? null;
+
+            if (
+                currentAnalysis
+                    ?.document
+                    ?.diarization != null &&
+                speakerId
+            ) {
+                item.style.setProperty(
+                    "--speaker-color",
+                    getSpeakerColor(speakerId)
+                );
+
+                item.classList.add(
+                    "has-speaker"
+                );
+
+                item.title =
+                    speakerId;
+            }
+
             text.textContent =
                 token.text ?? "";
 
@@ -204,6 +230,10 @@ function selectToken(
     renderTokenInspector(
         token,
         index
+    );
+    
+    renderTokenSpeaker(
+        token
     );
 
     if (seek) {
@@ -909,4 +939,71 @@ function formatNumber(
     return unit
         ? `${formatted} ${unit}`
         : formatted;
+}
+
+
+/**
+ * Renders optional speaker information for a token.
+ *
+ * @param {Object} token - Selected token.
+ */
+function renderTokenSpeaker(token) {
+    const container =
+        $("#token-speaker-info");
+
+    if (!container) {
+        return;
+    }
+
+    const speaker =
+        token.speaker;
+
+    const speakerId =
+        speaker?.id ?? null;
+
+    const hasDiarization =
+        currentAnalysis
+            ?.document
+            ?.diarization != null;
+
+    if (!hasDiarization) {
+        container.classList.add(
+            "hidden"
+        );
+
+        return;
+    }
+
+    container.classList.remove(
+        "hidden"
+    );
+
+    const color =
+        $("#token-speaker-color");
+
+    const id =
+        $("#token-speaker-id");
+
+    const ratio =
+        $("#token-speaker-ratio");
+
+    if (color) {
+        color.style.backgroundColor =
+            getSpeakerColor(speakerId);
+    }
+
+    if (id) {
+        id.textContent =
+            speakerId ?? "Unknown speaker";
+    }
+
+    if (ratio) {
+        const value =
+            Number(speaker?.ratio);
+
+        ratio.textContent =
+            Number.isFinite(value)
+                ? `· Temporal overlap: ${(value * 100).toFixed(1)}%`
+                : "";
+    }
 }

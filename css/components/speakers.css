@@ -1,0 +1,90 @@
+.speakers-table-scroll {
+    overflow-x: auto;
+    max-width: 100%;
+}
+.speakers-tokens-scroll {
+    max-height: 32rem;
+    overflow: auto;
+}
+.speakers-table {
+    width: 100%;
+    border-collapse: collapse;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.9rem;
+}
+.speakers-table th,
+.speakers-table td {
+    padding: var(--space-2) var(--space-3);
+    text-align: right;
+    border-bottom: 1px solid var(--color-border);
+}
+.speakers-table th:first-child,
+.speakers-table td:first-child {
+    text-align: left;
+}
+.speakers-table thead th {
+    font-weight: 600;
+}
+.speakers-token-table thead th {
+    position: sticky;
+    top: 0;
+    background: var(--color-surface);
+    z-index: 1;
+}
+.speakers-dot {
+    display: inline-block;
+    width: 0.65rem;
+    height: 0.65rem;
+    margin-right: 0.5rem;
+    border-radius: 50%;
+}
+.speakers-control {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: 0.85rem;
+}
+.speakers-bars {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+.speakers-bar-row {
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr) 4.5rem;
+    align-items: center;
+    gap: var(--space-3);
+    font-size: 0.9rem;
+}
+.speakers-bar-name {
+    font-weight: 600;
+}
+.speakers-bar-track {
+    height: 1rem;
+    background: var(--color-primary-soft);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+}
+.speakers-bar-fill {
+    height: 100%;
+    border-radius: inherit;
+}
+.speakers-bar-value {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+.speakers-note {
+    font-size: var(--font-size-xs);
+}
+.speakers-token-excluded {
+    opacity: 0.65;
+}
+@media (max-width: 800px) {
+    .speakers-bar-row {
+        grid-template-columns: 6rem minmax(0, 1fr) 3.5rem;
+    }
+    .speakers-control {
+        flex-wrap: wrap;
+    }
+}

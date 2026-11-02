@@ -1,0 +1,80 @@
+<section class="stack speakers-view">
+    <header class="view-header">
+        <div>
+            <h2>Speakers</h2>
+            <p class="text-muted">Compare speaker-level acoustic features and inspect speaker-normalized tokens.</p>
+        </div>
+    </header>
+
+    <div id="speakers-empty" class="empty-state hidden"></div>
+
+    <div id="speakers-content" class="stack hidden">
+        <section class="panel">
+            <header class="panel-header">
+                <h3>Speaker summary</h3>
+                <span id="speakers-method" class="text-muted"></span>
+            </header>
+            <div class="speakers-table-scroll">
+                <table class="speakers-table" id="speakers-summary-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Speaker</th>
+                            <th scope="col">Used tokens</th>
+                            <th scope="col">Excluded</th>
+                            <th scope="col">Mean F0 (Hz)</th>
+                            <th scope="col">F0 std (Hz)</th>
+                            <th scope="col">Mean energy</th>
+                            <th scope="col">Mean duration (s)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="speakers-summary-body"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="panel stack">
+            <header class="panel-header">
+                <h3>Acoustic comparison</h3>
+                <label class="speakers-control">Metric
+                    <select id="speakers-metric" class="form-control">
+                        <option value="f0_mean">Mean F0 (Hz)</option>
+                        <option value="energy">Mean energy</option>
+                        <option value="duration">Mean word duration (s)</option>
+                    </select>
+                </label>
+            </header>
+            <div id="speakers-chart" class="speakers-bars" role="img" aria-label="Speaker comparison"></div>
+            <p class="text-muted speakers-note">Unweighted word-level statistics; values are calculated from tokens passing the speaker overlap threshold.</p>
+        </section>
+
+        <section class="panel stack">
+            <header class="panel-header">
+                <h3>Token normalization</h3>
+                <label class="speakers-control">Speaker
+                    <select id="speakers-select" class="form-control"></select>
+                </label>
+            </header>
+            <p id="speakers-token-count" class="text-muted"></p>
+            <div class="speakers-table-scroll speakers-tokens-scroll">
+                <table class="speakers-table speakers-token-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Token</th>
+                            <th scope="col">Time (s)</th>
+                            <th scope="col">Coverage</th>
+                            <th scope="col">F0 (Hz)</th>
+                            <th scope="col">Global F0 z</th>
+                            <th scope="col">Speaker F0 z</th>
+                            <th scope="col">Global energy z</th>
+                            <th scope="col">Speaker energy z</th>
+                            <th scope="col">Global duration z</th>
+                            <th scope="col">Speaker duration z</th>
+                        </tr>
+                    </thead>
+                    <tbody id="speakers-tokens-body"></tbody>
+                </table>
+            </div>
+            <p class="text-muted speakers-note">A dash in the speaker-normalized columns indicates that the token was excluded or the metric was unavailable.</p>
+        </section>
+    </div>
+</section>

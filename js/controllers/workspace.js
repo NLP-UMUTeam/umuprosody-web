@@ -45,6 +45,10 @@ import * as timelineView
 import * as tokensView
     from "../views/tokens.js";
 
+import * as speakersView
+    from "../views/speakers.js";
+	
+
 import * as dataView
     from "../views/data.js";
 
@@ -245,6 +249,12 @@ function showAnalysisView(view) {
 
         case "data":
             dataView.render(
+                analysis
+            );
+            break;
+
+        case "speakers":
+            speakersView.render(
                 analysis
             );
             break;
