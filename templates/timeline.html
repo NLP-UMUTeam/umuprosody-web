@@ -13,123 +13,103 @@
 
     <section class="panel">
 
-        <header class="panel-header">
-            <h3>Temporal structure</h3>
+        <header class="panel-header timeline-panel-header">
+            <div>
+                <h3>Temporal structure</h3>
+                <p class="text-muted">
+                    Elements are positioned according to their timestamps
+                    in the recording.
+                </p>
+            </div>
 
-            <p class="text-muted">
-                Elements are positioned according to their timestamps in the recording.
-            </p>
+            <div class="timeline-zoom-controls">
+                <button
+                    id="timeline-zoom-out"
+                    type="button"
+                    title="Zoom out"
+                    aria-label="Zoom out"
+                >−</button>
+
+                <span id="timeline-zoom-label">100 px/s</span>
+
+                <button
+                    id="timeline-zoom-in"
+                    type="button"
+                    title="Zoom in"
+                    aria-label="Zoom in"
+                >+</button>
+
+                <button
+                    id="timeline-zoom-fit"
+                    type="button"
+                    title="Fit entire recording"
+                >Fit</button>
+            </div>
         </header>
 
 
-        <div class="timeline">
+        <div id="timeline" class="timeline-scroll">
+            <div class="timeline-content">
+                <div id="timeline-axis" class="timeline-axis"></div>
 
-            <div
-                id="timeline-axis"
-                class="timeline-axis"
-            >
-            </div>
+                <section id="timeline-speakers-track" class="timeline-track" hidden>
+                    <header class="timeline-track-header">
+                        <span class="timeline-track-title">
+                            Speakers
+                        </span>
 
+                        <span id="timeline-speaker-count" class="text-muted"></span>
+                    </header>
 
-            <section
-                id="timeline-speakers-track"
-                class="timeline-track"
-                hidden
-            >
-                <header class="timeline-track-header">
-                    <span class="timeline-track-title">
-                        Speakers
-                    </span>
+                    <div id="timeline-speakers" class="timeline-lane timeline-speaker-lane"></div>
+                </section>
 
-                    <span
-                        id="timeline-speaker-count"
-                        class="text-muted"
-                    ></span>
-                </header>
+                <section class="timeline-track">
+                    <header class="timeline-track-header">
+                        <span class="timeline-track-title">
+                            Words
+                        </span>
 
-                <div
-                    id="timeline-speakers"
-                    class="timeline-lane timeline-speaker-lane"
-                ></div>
-            </section>
+                        <div class="timeline-word-controls">
+                            <span id="timeline-word-count" class="text-muted"></span>
+                        </div>
+                    </header>
 
-            <section class="timeline-track">
-
-              <header class="timeline-track-header">
-                  <span class="timeline-track-title">
-                      Words
-                  </span>
-
-                  <div class="timeline-word-controls">
-                      <span
-                          id="timeline-word-count"
-                          class="text-muted"
-                      ></span>
-                  </div>
-              </header>
-
-                <div
-                    id="timeline-words"
-                    class="timeline-lane timeline-word-lane"
-                >
-                </div>
+                    <div id="timeline-words" class="timeline-lane timeline-word-lane"></div>
                 
-                <div
-                    id="timeline-pos-legend"
-                    class="timeline-pos-legend"
-                    hidden
-                ></div>
-
-            </section>
+                    <div id="timeline-pos-legend" class="timeline-pos-legend" hidden></div>
+                </section>
 
 
-            <section class="timeline-track">
+                <section class="timeline-track">
+                    <header class="timeline-track-header">
+                        <span class="timeline-track-title">
+                            Syllables
+                        </span>
 
-                <header class="timeline-track-header">
-                    <span class="timeline-track-title">
-                        Syllables
-                    </span>
+                        <span id="timeline-syllable-count" class="text-muted"></span>
+                    </header>
 
-                    <span
-                        id="timeline-syllable-count"
-                        class="text-muted"
-                    >
-                    </span>
-                </header>
+                    <div id="timeline-syllables" class="timeline-lane timeline-syllable-lane"></div>
 
-                <div
-                    id="timeline-syllables"
-                    class="timeline-lane timeline-syllable-lane"
-                >
-                </div>
-
-            </section>
+                </section>
 
 
-            <section class="timeline-track">
+                <section class="timeline-track">
 
-                <header class="timeline-track-header">
-                    <span class="timeline-track-title">
-                        Gaps
-                    </span>
+                    <header class="timeline-track-header">
+                        <span class="timeline-track-title">
+                            Gaps
+                        </span>
 
-                    <span
-                        id="timeline-gap-count"
-                        class="text-muted"
-                    >
-                    </span>
-                </header>
+                        <span id="timeline-gap-count" class="text-muted"></span>
+                    </header>
 
-                <div
-                    id="timeline-gaps"
-                    class="timeline-lane timeline-gap-lane"
-                >
-                </div>
+                    <div id="timeline-gaps" class="timeline-lane timeline-gap-lane"></div>
 
-            </section>
-
+                </section>
+            </div>
         </div>
-
     </section>
 
 

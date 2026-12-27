@@ -22,7 +22,13 @@ import {
     renderGapScatter
 } from "../charts/gaps.js";
 
-const DEFAULT_TICK_COUNT = 6;
+const DEFAULT_PIXELS_PER_SECOND = 200;
+const MIN_PIXELS_PER_SECOND = 25;
+const MAX_PIXELS_PER_SECOND = 1000;
+const ZOOM_FACTOR = 1.5;
+
+let pixelsPerSecond = DEFAULT_PIXELS_PER_SECOND;
+
 
 let removeTimeUpdateListener =
     null;
@@ -67,33 +73,13 @@ export async function render(analysis) {
             prosodyDocument
         );
 
-    renderAxis(
-        duration
-    );
-
-    renderSpeakers(
-        prosodyDocument,
-        duration
-    );
-
-    renderWords(
-        prosodyDocument.tokens ?? [],
-        duration
-    );
-	
-	setupPosVisualization(
-		prosodyDocument.tokens ?? []
-	);
-
-    renderSyllables(
-        prosodyDocument.tokens ?? [],
-        duration
-    );
-
-    renderGaps(
-        prosodyDocument.gaps ?? [],
-        duration
-    );
+	setupTimelineZoom(duration);
+    renderAxis(duration);
+    renderSpeakers(prosodyDocument, duration);
+    renderWords(prosodyDocument.tokens ?? [], duration);
+	setupPosVisualization(prosodyDocument.tokens ?? []);
+    renderSyllables(prosodyDocument.tokens ?? [], duration);
+    renderGaps(prosodyDocument.gaps ?? [], duration);
 
     renderGapScatter(
         prosodyDocument,
@@ -107,65 +93,49 @@ export async function render(analysis) {
         }
     );
 
-    bindPlaybackSync(
-        prosodyDocument
-    );
+    bindPlaybackSync(prosodyDocument, duration);
 }
 
 
-/**
- * Renders the time axis.
- */
 function renderAxis(duration) {
-    const container =
-        $("#timeline-axis");
+    const container = $("#timeline-axis");
+    const template = $("#timeline-tick-template");
 
-    const template =
-        $("#timeline-tick-template");
-
-    if (
-        !container ||
-        !template ||
-        duration <= 0
-    ) {
+    if (!container || !template || duration <= 0) {
         return;
     }
 
-    for (
-        let index = 0;
-        index < DEFAULT_TICK_COUNT;
-        index += 1
-    ) {
-        const ratio =
-            index /
-            (
-                DEFAULT_TICK_COUNT -
-                1
-            );
+    container.replaceChildren();
 
-        const time =
-            ratio * duration;
+    const width = container.clientWidth;
+    const pxPerSecond = width / duration;
+
+    // Aim for approximately 120 px between ticks.
+    const desiredInterval = 120 / pxPerSecond;
+
+    const intervals = [
+        0.1, 0.2, 0.5,
+        1, 2, 5, 10, 15, 30,
+        60, 120, 300, 600
+    ];
+
+    const interval =
+        intervals.find(value => value >= desiredInterval)
+        ?? intervals[intervals.length - 1];
+
+    for (let time = 0; time <= duration; time += interval) {
+        const ratio = time / duration;
 
         const fragment =
-            template.content.cloneNode(
-                true
-            );
+            template.content.cloneNode(true);
 
-        const tick =
-            $(".timeline-tick", fragment);
+        const tick = $(".timeline-tick", fragment);
+        const label = $(".timeline-tick-label", fragment);
 
-        const label =
-            $(".timeline-tick-label", fragment);
+        tick.style.left = `${ratio * 100}%`;
+        label.textContent = `${time.toFixed(1)} s`;
 
-        tick.style.left =
-            `${ratio * 100}%`;
-
-        label.textContent =
-            `${time.toFixed(1)} s`;
-
-        container.appendChild(
-            fragment
-        );
+        container.appendChild(fragment);
     }
 }
 
@@ -1088,18 +1058,16 @@ function formatValue(
  *
  * @param {Object} prosodyDocument - Current ProsodyDocument.
  */
-function bindPlaybackSync(
-    prosodyDocument
-) {
+function bindPlaybackSync(prosodyDocument, duration) {
     removeTimeUpdateListener =
-        addTimeUpdateListener(
-            time => {
-                updateActiveTimelineItem(
-                    time,
-                    prosodyDocument
-                );
-            }
-        );
+        addTimeUpdateListener(time => {
+            updateActiveTimelineItem(
+                time,
+                prosodyDocument
+            );
+
+            followTimelinePlayback(time, duration);
+        });
 }
 
 
@@ -1331,5 +1299,125 @@ function renderPosLegend(container, categories) {
         item.append(marker, label);
 
         container.appendChild(item);
+    }
+}
+
+
+function setupTimelineZoom(duration) {
+    const scroll = $("#timeline");
+
+    const zoomIn = $("#timeline-zoom-in");
+    const zoomOut = $("#timeline-zoom-out");
+    const zoomFit = $("#timeline-zoom-fit");
+
+    if (!scroll || duration <= 0) {
+        return;
+    }
+
+    pixelsPerSecond = DEFAULT_PIXELS_PER_SECOND;
+
+    zoomIn?.addEventListener("click", () => {
+        setTimelineZoom(
+            pixelsPerSecond * ZOOM_FACTOR,
+            duration
+        );
+    });
+
+    zoomOut?.addEventListener("click", () => {
+        setTimelineZoom(
+            pixelsPerSecond / ZOOM_FACTOR,
+            duration
+        );
+    });
+
+    zoomFit?.addEventListener("click", () => {
+        const fitZoom = scroll.clientWidth / duration;
+
+        setTimelineZoom(fitZoom, duration);
+    });
+
+    setTimelineZoom(pixelsPerSecond, duration);
+}
+
+
+function setTimelineZoom(zoom, duration) {
+    const scroll = $("#timeline");
+    const content = $(".timeline-content", scroll);
+    const label = $("#timeline-zoom-label");
+
+    if (!scroll || !content || duration <= 0) {
+        return;
+    }
+
+    const oldWidth = content.getBoundingClientRect().width;
+
+    // Preserve the time at the center of the viewport.
+    const centerTime = oldWidth > 0
+        ? (
+            scroll.scrollLeft +
+            scroll.clientWidth / 2
+          ) / oldWidth * duration
+        : 0;
+
+    pixelsPerSecond = Math.max(
+        MIN_PIXELS_PER_SECOND,
+        Math.min(MAX_PIXELS_PER_SECOND, zoom)
+    );
+
+    const newWidth = Math.max(
+        scroll.clientWidth,
+        duration * pixelsPerSecond
+    );
+
+    content.style.width = `${newWidth}px`;
+
+    if (label) {
+        label.textContent =
+            `${Math.round(newWidth / duration)} px/s`;
+    }
+
+    const newScrollLeft =
+        centerTime / duration * newWidth -
+        scroll.clientWidth / 2;
+
+    scroll.scrollLeft = Math.max(
+        0,
+        newScrollLeft
+    );
+
+    renderAxis(duration);
+}
+
+
+function followTimelinePlayback(time, duration) {
+    const scroll = $("#timeline");
+    const content = $(".timeline-content", scroll);
+
+    if (!scroll || !content || duration <= 0) {
+        return;
+    }
+
+    const width = content.offsetWidth;
+    const viewportWidth = scroll.clientWidth;
+
+    if (width <= viewportWidth) {
+        return;
+    }
+
+    const position = (time / duration) * width;
+
+    const visibleStart = scroll.scrollLeft;
+    const visibleEnd = visibleStart + viewportWidth;
+
+    // Keep playback within the central 60% of the viewport.
+    const leftThreshold = visibleStart + viewportWidth * 0.2;
+    const rightThreshold = visibleEnd - viewportWidth * 0.2;
+
+    if (position > rightThreshold) {
+        scroll.scrollLeft =
+            position - viewportWidth * 0.2;
+    } else if (position < leftThreshold) {
+        scroll.scrollLeft =
+            position - viewportWidth * 0.8;
     }
 }

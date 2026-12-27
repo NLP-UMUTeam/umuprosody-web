@@ -5,6 +5,44 @@
     gap: var(--space-4);
 }
 
+.timeline-scroll {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+
+.timeline-content {
+    width: var(--timeline-width, 100%);
+    min-width: 100%;
+    box-sizing: border-box;
+}
+
+.timeline-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-3);
+    flex-wrap: wrap;
+}
+
+.timeline-zoom-controls {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    white-space: nowrap;
+}
+
+.timeline-zoom-controls button {
+    cursor: pointer;
+}
+
+#timeline-zoom-label {
+    min-width: 5rem;
+    text-align: center;
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+}
 
 .timeline-axis {
     position: relative;
